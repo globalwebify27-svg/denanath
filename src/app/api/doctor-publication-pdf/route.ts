@@ -40,6 +40,21 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Invalid protocol" }, { status: 400 });
     }
 
+    // SSRF protection: only allow authorized external hostnames
+    const hostname = parsedTarget.hostname.toLowerCase();
+    const isAllowedHost = 
+      hostname === "res.cloudinary.com" ||
+      hostname.endsWith(".cloudinary.com") ||
+      hostname === "dmhospital.org" ||
+      hostname.endsWith(".dmhospital.org") ||
+      hostname === "images.unsplash.com" ||
+      hostname === "localhost" ||
+      hostname === "127.0.0.1";
+
+    if (!isAllowedHost) {
+      return NextResponse.json({ error: "Host not permitted" }, { status: 403 });
+    }
+
     const upstreamRes = await fetch(targetUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',

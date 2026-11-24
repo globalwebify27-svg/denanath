@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { getAdminSession, unauthorizedResponse } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   try {
     const data = await request.json();
     const doctor = await prisma.doctor.create({

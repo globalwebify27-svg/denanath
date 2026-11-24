@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getAdminSession, unauthorizedResponse } from "@/lib/auth";
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const session = await getAdminSession(req);
+  if (!session) {
+    return unauthorizedResponse('Unauthorized: Admin authentication required to modify site settings');
+  }
+
   try {
     const body = await req.json();
 

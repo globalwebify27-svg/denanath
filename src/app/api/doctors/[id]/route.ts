@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { getAdminSession, unauthorizedResponse } from "@/lib/auth";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
@@ -15,6 +16,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   const resolvedParams = await params;
   try {
     const data = await request.json();
@@ -46,6 +52,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   const resolvedParams = await params;
   try {
     await prisma.doctor.delete({

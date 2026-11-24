@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { getAdminSession, unauthorizedResponse } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   try {
     const data = await request.json();
     const { title, slug, navbarMenu, content, status, seoMetaTitle, seoMetaDescription, seoKeywords, gallery } = data;

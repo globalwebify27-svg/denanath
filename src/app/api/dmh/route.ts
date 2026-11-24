@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { DMH_API_CONFIG } from '@/lib/dmhApi';
 import { prisma } from '@/lib/prisma';
+import { getAdminSession, unauthorizedResponse } from '@/lib/auth';
 
 // Helper to extract AppTrana Incident details if blocked
 function extractAppTranaDetails(html: string): { incidentId: string | null; ip: string | null; time: string | null } {
@@ -16,8 +17,13 @@ function extractAppTranaDetails(html: string): { incidentId: string | null; ip: 
   };
 }
 
-// GET /api/dmh - Live diagnostic endpoint to test DMH API connectivity
-export async function GET() {
+// GET /api/dmh - Live diagnostic endpoint to test DMH API connectivity (Admin Only)
+export async function GET(req: Request) {
+  const session = await getAdminSession(req);
+  if (!session) {
+    return unauthorizedResponse('Unauthorized: Diagnostics are restricted to authenticated administrators');
+  }
+
   const testUrl = `${DMH_API_CONFIG.baseUrl}doctorList.php`;
   try {
     // Also check server's true outbound IP
@@ -143,6 +149,18 @@ async function getCachedOrFetchDrAhis(): Promise<any[]> {
 
 export async function POST(request: Request) {
   try {
+    // Validate request origin to block CSRF and cross-origin abuse
+    const origin = request.headers.get('origin');
+    const host = request.headers.get('host');
+    if (origin && host) {
+      try {
+        const originHost = new URL(origin).host;
+        if (originHost !== host) {
+          return NextResponse.json({ error: 'Cross-origin requests are not allowed' }, { status: 403 });
+        }
+      } catch {}
+    }
+
     const body = await request.json();
     const { action, ...restParams } = body;
 

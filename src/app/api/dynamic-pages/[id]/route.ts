@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { getAdminSession, unauthorizedResponse } from '@/lib/auth';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,6 +22,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   try {
     const resolvedParams = await params;
     const data = await request.json();
@@ -66,6 +72,11 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
 }
 
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getAdminSession(request);
+  if (!session) {
+    return unauthorizedResponse();
+  }
+
   try {
     const resolvedParams = await params;
     await prisma.dynamicPage.delete({

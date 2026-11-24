@@ -3,6 +3,7 @@ import { v2 as cloudinary } from "cloudinary";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import { getAdminSession, unauthorizedResponse } from "@/lib/auth";
 
 const isCloudinaryConfigured = Boolean(
   process.env.CLOUDINARY_CLOUD_NAME &&
@@ -35,6 +36,11 @@ async function saveLocally(file: File, buffer: Buffer): Promise<string> {
 }
 
 export async function POST(req: Request) {
+  const session = await getAdminSession(req);
+  if (!session) {
+    return unauthorizedResponse('Unauthorized: Admin authentication required to upload files');
+  }
+
   try {
     const formData = await req.formData();
     const file = (formData.get("file") || formData.get("files[0]")) as File;
