@@ -14,6 +14,7 @@ export const DMH_API_CONFIG = {
     speciality: 'doctorList.php',
     doctor: 'doctorList.php',
     drAhis: 'doctorList.php',
+    drAhisSpeciality: 'doctorList.php',
     speciality_doctor: 'doctorList.php',
     opd_day_time: 'opdDayTime.php',
     check_date: 'checkDate.php',
@@ -33,6 +34,10 @@ export type DMHAction = keyof typeof DMH_API_CONFIG.endpoints;
 export const createDMHPayload = {
   getAhisDoctors: () => ({
     action: 'drAhis',
+  }),
+
+  getAhisSpecialities: () => ({
+    action: 'drAhisSpeciality',
   }),
 
   getSpecialities: () => ({
