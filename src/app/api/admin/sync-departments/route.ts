@@ -59,11 +59,13 @@ export async function POST(req: Request) {
       const existing = deptBySpecId.get(specId) || deptByName.get(norm(specName));
 
       if (existing) {
+        // Preserve admin's manual status setting (e.g. if deactivated, keep deactivated)
         await prisma.department.update({
           where: { id: existing.id },
           data: {
             dmhSpecialityId: specId,
-            status: isActive,
+            // Keep existing status so manual deactivations are preserved
+            status: existing.status,
           }
         });
         updated++;
