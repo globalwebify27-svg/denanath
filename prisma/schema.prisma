@@ -37,6 +37,7 @@ model Doctor {
 model Department {
   id                 String   @id @default(cuid())
   name               String
+  dmhSpecialityId    String?  @unique
   description        String?  @db.LongText
   headOfDepartment   String?
   icon               String?

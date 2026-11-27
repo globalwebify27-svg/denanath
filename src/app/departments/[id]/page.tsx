@@ -74,10 +74,16 @@ export default async function DepartmentDetailsPage({
       const drAhisData = await drAhisRes.json();
       const allDrAhisDocs: any[] = drAhisData?.drAhisJSON || [];
 
-      // Exact normalized match on speciality_name
-      // e.g. "CANCER GENETICS" === "CANCERGENETICS", "GENETICS" === "GENETICS", "E.N.T." === "ENT"
+      // Match by exact dmhSpecialityId first, with normalized name as fallback
       matchedDocs = allDrAhisDocs
-        .filter((d: any) => normalizeStr(d.speciality_name) === depNorm)
+        .filter((d: any) => {
+          if (department.dmhSpecialityId && d.speciality_id) {
+            if (String(d.speciality_id).trim() === String(department.dmhSpecialityId).trim()) {
+              return true;
+            }
+          }
+          return normalizeStr(d.speciality_name) === depNorm;
+        })
         .map((d: any) => ({
           ...d,
           doctor_id: d.doctor_id || d.doctor_code || '',
@@ -88,6 +94,12 @@ export default async function DepartmentDetailsPage({
     // Fallback: match from local DB doctors if API returns no doctors for this department
     if (matchedDocs.length === 0) {
       const localMatches = localDoctors.filter((doc) => {
+        if (department.dmhSpecialityId && doc.dmhSpecialityId) {
+          const docSpecIds = String(doc.dmhSpecialityId).split(',').map(s => s.trim());
+          if (docSpecIds.includes(String(department.dmhSpecialityId).trim())) {
+            return true;
+          }
+        }
         const specs = (doc.specialty || '').split(/\s*&\s*|\s*,\s*/);
         return specs.some((s: string) => normalizeStr(s) === depNorm);
       });

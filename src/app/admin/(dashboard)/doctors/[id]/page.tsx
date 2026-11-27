@@ -24,29 +24,17 @@ export default async function EditDoctorPage({
     }
   }
 
-  // Fetch DB Departments
-  const dbDepartmentsData = await prisma.department.findMany({ select: { name: true } });
-  const dbDepartments = dbDepartmentsData.map((d: any) => d.name).sort((a: string, b: string) => a.localeCompare(b));
-
-  let apiSpecialities: string[] = [];
-  try {
-    const { callDMHApi } = await import("@/lib/dmhApi");
-    const drRes = await callDMHApi('drAhis');
-    const list = drRes?.drAhisJSON || (Array.isArray(drRes) ? drRes : []);
-    if (Array.isArray(list)) {
-      apiSpecialities = list
-        .map((s: any) => String(s.speciality_name || '').trim().toUpperCase())
-        .filter(Boolean);
-    }
-  } catch (error) {
-    console.error("Error fetching specialities from DMH API:", error);
-  }
-
-  apiSpecialities = Array.from(new Set([...apiSpecialities, ...dbDepartments.map((d: string) => d.toUpperCase())])).sort((a, b) => a.localeCompare(b));
+  // Fetch DB Departments (includes all official hospital specialties)
+  const dbDepartmentsData = await prisma.department.findMany({
+    where: { status: true },
+    select: { name: true },
+    orderBy: { name: 'asc' }
+  });
+  const dbDepartments = dbDepartmentsData.map((d: any) => d.name);
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto pb-32">
-      <DoctorForm doctor={doctor || {}} id={id} departments={dbDepartments} apiSpecialities={apiSpecialities} />
+      <DoctorForm doctor={doctor || {}} id={id} departments={dbDepartments} apiSpecialities={dbDepartments} />
     </div>
   );
 }

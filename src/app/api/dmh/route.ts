@@ -80,7 +80,67 @@ export async function GET(req: Request) {
 }
 
 let cachedDrAhis: { data: any[]; timestamp: number } | null = null;
+let cachedSpecialities: { data: any[]; timestamp: number } | null = null;
 const CACHE_TTL = 5 * 60 * 1000;
+
+async function getSpecialitiesFromDb(): Promise<any[]> {
+  try {
+    const dbDepts = await prisma.department.findMany({
+      where: { status: true },
+      orderBy: { name: 'asc' },
+    });
+    return dbDepts.map((d: any) => ({
+      id: d.dmhSpecialityId || d.id,
+      speciality_id: d.dmhSpecialityId || d.id,
+      speciality_name: d.name,
+      specialty_id: d.dmhSpecialityId || d.id,
+      specialty_name: d.name,
+      active_yesno: d.status ? '1' : '0',
+    }));
+  } catch (err) {
+    console.error('[DMH API] DB Fallback error for specialities:', err);
+    return [];
+  }
+}
+
+async function getCachedOrFetchSpecialities(): Promise<any[]> {
+  const now = Date.now();
+  if (cachedSpecialities && now - cachedSpecialities.timestamp < CACHE_TTL) {
+    return cachedSpecialities.data;
+  }
+  try {
+    const specUrl = `${DMH_API_CONFIG.baseUrl}doctorList.php`;
+    const specRes = await fetch(specUrl, {
+      method: 'POST',
+      headers: DMH_API_CONFIG.headers,
+      body: JSON.stringify({ action: 'drAhisSpeciality' }),
+    });
+    if (specRes.ok) {
+      const parsed = await specRes.json();
+      const rawList = parsed.drAhisSpecialityJSON || (Array.isArray(parsed) ? parsed : []);
+      if (Array.isArray(rawList) && rawList.length > 0) {
+        const normalized = rawList.map((s: any) => ({
+          id: String(s.specialty_id || s.id || '').trim(),
+          speciality_id: String(s.specialty_id || s.speciality_id || s.id || '').trim(),
+          speciality_name: String(s.specialty_name || s.speciality_name || s.name || '').trim(),
+          specialty_id: String(s.specialty_id || s.speciality_id || s.id || '').trim(),
+          specialty_name: String(s.specialty_name || s.speciality_name || s.name || '').trim(),
+          active_yesno: String(s.active_yesno ?? '1'),
+        }));
+        cachedSpecialities = { data: normalized, timestamp: now };
+        return normalized;
+      }
+    }
+  } catch (err) {
+    console.warn('[DMH API] Failed fetching drAhisSpeciality from API, using DB fallback:', err);
+  }
+
+  const fallback = await getSpecialitiesFromDb();
+  if (fallback.length > 0) {
+    cachedSpecialities = { data: fallback, timestamp: now };
+  }
+  return fallback;
+}
 
 async function getFallbackDoctorsFromDb(): Promise<any[]> {
   try {
@@ -164,65 +224,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { action, ...restParams } = body;
 
-    // ── Special case: speciality ─────────────────────────────────────────────
-    // The external backend doctorList.php { action: 'speciality' } only returns
-    // 80 specialties and omits critical specialties like CANCER GENETICS (id: 79),
-    // ALLERGY CLINIC (id: 103), LUNG TRANSPLANT (id: 104), etc.
-    // We merge drAhis specialties so all hospital departments/specialties
-    // are available to dropdowns and booking flows.
-    if (action === 'speciality') {
-      const allDocs = await getCachedOrFetchDrAhis();
-      
-      let originalSpecs: any[] = [];
-      try {
-        const specUrl = `${DMH_API_CONFIG.baseUrl}doctorList.php`;
-        const specRes = await fetch(specUrl, {
-          method: 'POST',
-          headers: DMH_API_CONFIG.headers,
-          body: JSON.stringify({ action: 'speciality' }),
-        });
-        if (specRes.ok) {
-          const specData = await specRes.json();
-          originalSpecs = specData?.specialityJSON || [];
-        }
-      } catch (err) {
-        console.warn('[DMH API] Failed fetching original speciality list, using drAhis fallback:', err);
-      }
+    // ── Special case: speciality & drAhisSpeciality ───────────────────────────
+    // Directly uses complete official 113 specialties from drAhisSpeciality
+    // with in-memory caching and automatic fallback to DB Department table
+    if (action === 'speciality' || action === 'drAhisSpeciality') {
+      const allSpecs = await getCachedOrFetchSpecialities();
+      const activeSpecs = allSpecs.filter((s: any) => s.active_yesno !== '0');
+      const sortedActive = [...activeSpecs].sort((a, b) => a.speciality_name.localeCompare(b.speciality_name));
+      const sortedAll = [...allSpecs].sort((a, b) => a.speciality_name.localeCompare(b.speciality_name));
 
-      const specMap = new Map<string, any>();
-      for (const s of originalSpecs) {
-        const id = String(s.id || s.speciality_id || '').trim();
-        const name = String(s.speciality_name || s.name || '').trim();
-        if (id && name) {
-          specMap.set(id, { id, speciality_id: id, speciality_name: name });
-        }
-      }
-
-      for (const d of allDocs) {
-        const id = String(d.speciality_id || '').trim();
-        const name = String(d.speciality_name || '').trim();
-        if (id && name && !specMap.has(id)) {
-          specMap.set(id, { id, speciality_id: id, speciality_name: name });
-        }
-      }
-
-      // If still empty (e.g. DMH API blocked or offline), fallback to prisma.department
-      if (specMap.size === 0) {
-        try {
-          const depts = await prisma.department.findMany({ where: { status: true } });
-          for (const dept of depts) {
-            specMap.set(dept.id, { id: dept.id, speciality_id: dept.id, speciality_name: dept.name });
-          }
-        } catch (dbErr) {
-          console.error('[DMH API] DB Fallback error for departments:', dbErr);
-        }
-      }
-
-      const specialityJSON = Array.from(specMap.values()).sort((a, b) => 
-        a.speciality_name.localeCompare(b.speciality_name)
-      );
-
-      return NextResponse.json({ specialityJSON });
+      return NextResponse.json({
+        specialityJSON: sortedActive,
+        drAhisSpecialityJSON: sortedAll,
+      });
     }
 
     // ── Special case: drAhis ─────────────────────────────────────────────────

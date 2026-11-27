@@ -9,8 +9,9 @@ export async function GET(req: NextRequest) {
       name: {
         contains: q,
       },
+      status: true,
     },
-    select: { id: true, name: true },
+    select: { id: true, name: true, dmhSpecialityId: true },
     orderBy: { name: "asc" },
     take: 10,
   });
