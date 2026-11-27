@@ -32,10 +32,23 @@ export default async function EditDepartmentPage({
     notFound();
   }
 
+  // Fetch all official specialties for the mapping dropdown
+  const allSpecialtiesData = await prisma.department.findMany({
+    where: { dmhSpecialityId: { not: null } },
+    select: { dmhSpecialityId: true, name: true, status: true },
+    orderBy: { name: 'asc' }
+  });
+  const allSpecialties = allSpecialtiesData.map((s: any) => ({
+    specialty_id: s.dmhSpecialityId as string,
+    specialty_name: s.name,
+    active_yesno: s.status ? "1" : "0",
+  }));
+
   async function updateDepartment(formData: FormData) {
     "use server";
 
     const name = formData.get("name") as string;
+    const dmhSpecialityId = (formData.get("dmhSpecialityId") as string) || null;
     const headOfDepartment = formData.get("headOfDepartment") as string;
     const videoUrl = formData.get("videoUrl") as string;
     const icon = formData.get("icon") as string;
@@ -49,6 +62,7 @@ export default async function EditDepartmentPage({
       where: { id: departmentId },
       data: {
         name,
+        dmhSpecialityId,
         headOfDepartment,
         videoUrl,
         icon,
@@ -149,6 +163,32 @@ export default async function EditDepartmentPage({
                   required
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a87]/20 focus:border-[#007a87] font-[500] text-[14px] transition-all"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="dmhSpecialityId"
+                  className="text-[12px] font-[800] text-gray-700 uppercase tracking-widest flex items-center justify-between"
+                >
+                  <span>Link Hospital Specialty (AHIS)</span>
+                  <span className="text-[10px] font-bold text-[#007a87] bg-teal-50 px-2 py-0.5 rounded border border-teal-100">Auto-links Doctors</span>
+                </label>
+                <select
+                  id="dmhSpecialityId"
+                  name="dmhSpecialityId"
+                  defaultValue={department.dmhSpecialityId || ""}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007a87]/20 focus:border-[#007a87] font-[600] text-[14px] text-gray-800 transition-all cursor-pointer"
+                >
+                  <option value="">-- No Hospital Specialty Linked (Custom Page Only) --</option>
+                  {allSpecialties.map((s: any) => (
+                    <option key={s.specialty_id} value={s.specialty_id}>
+                      [{s.specialty_id}] {s.specialty_name} {s.active_yesno === "0" ? "(Inactive)" : ""}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] font-[600] text-gray-400 mt-0.5">
+                  Doctors belonging to this specialty in AHIS will automatically appear on this department page.
+                </p>
               </div>
 
               <div className="space-y-2">

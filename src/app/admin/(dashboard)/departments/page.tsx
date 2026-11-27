@@ -4,6 +4,7 @@ import { Search, Plus, Edit, HeartPulse } from "lucide-react";
 import DepartmentSearch from "./DepartmentSearch";
 import InlineSeoForm from "@/app/admin/(dashboard)/components/InlineSeoForm";
 import NavigationMenuToggle from "@/components/NavigationMenuToggle";
+import SyncDepartmentsButton from "@/app/admin/(dashboard)/components/SyncDepartmentsButton";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,8 @@ export default async function AdminDepartmentsPage({
           </p>
           <NavigationMenuToggle href="/departments" />
         </div>
-        <div className="z-10 shrink-0 mt-4 lg:mt-0">
+        <div className="z-10 shrink-0 mt-4 lg:mt-0 flex flex-wrap items-center gap-3">
+          <SyncDepartmentsButton />
           <Link
             href="/admin/departments/new"
             className="flex items-center gap-2 bg-[#007a87] text-white px-7 py-3.5 rounded-xl hover:bg-[#006570] hover:shadow-[0_8px_20px_rgba(0,122,135,0.3)] font-bold transition-all duration-300 transform hover:-translate-y-0.5"
@@ -111,7 +113,18 @@ export default async function AdminDepartmentsPage({
                           <Link href={`/admin/departments/${department.id}`} className="hover:text-[#007a87] transition-colors group/name">
                             <p className="font-[800] text-[14px] text-gray-900 group-hover/name:text-[#007a87] tracking-tight truncate transition-colors">{department.name}</p>
                           </Link>
-                          <p className="text-[12px] font-[600] text-gray-400 mt-0.5">{department.headOfDepartment ? `Head: ${department.headOfDepartment}` : 'No Head Assigned'}</p>
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <p className="text-[12px] font-[600] text-gray-400">{department.headOfDepartment ? `Head: ${department.headOfDepartment}` : 'No Head Assigned'}</p>
+                            {department.dmhSpecialityId ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                AHIS ID: {department.dmhSpecialityId}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-gray-100 text-gray-500">
+                                Unlinked
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -127,7 +140,9 @@ export default async function AdminDepartmentsPage({
                         {department.description ? (
                           department.description.replace(/<[^>]*>?/gm, '')
                         ) : (
-                          <span className="text-gray-300 italic">No description provided</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 italic">
+                            New from AHIS (No description yet)
+                          </span>
                         )}
                       </p>
                     </td>
