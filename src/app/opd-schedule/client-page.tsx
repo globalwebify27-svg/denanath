@@ -268,10 +268,10 @@ export default function OpdScheduleClientPage({ initialData }: { initialData?: a
         const specRes = await fetch('/api/dmh', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'speciality' })
+          body: JSON.stringify({ action: 'drAhisSpeciality' })
         });
         const specData = await specRes.json();
-        let specs = specData?.specialityJSON || (Array.isArray(specData) ? specData : []);
+        let specs = specData?.drAhisSpecialityJSON || specData?.specialityJSON || (Array.isArray(specData) ? specData : []);
         setSpecialitiesList(specs);
 
         const docRes = await fetch('/api/doctors');
@@ -291,6 +291,46 @@ export default function OpdScheduleClientPage({ initialData }: { initialData?: a
 
   const [selectedSpecialty, setSelectedSpecialty] = useState("--Select--");
   const [selectedDoctor, setSelectedDoctor] = useState("-- Doctor --");
+
+  useEffect(() => {
+    if (selectedSpecialty === "--Select--") return;
+    const selectedSpecObj = specialitiesList.find((s: any) => (s.speciality_name || s.name) === selectedSpecialty);
+    const selectedSpecId = selectedSpecObj ? String(selectedSpecObj.speciality_id || selectedSpecObj.id) : null;
+    if (!selectedSpecId) return;
+
+    let cancelled = false;
+    const loadSpecialityDoctors = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/dmh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'speciality_doctor', speciality_id: selectedSpecId })
+        });
+        const data = await res.json();
+        const apiDocs = data?.doctorJSON || (Array.isArray(data) ? data : []);
+        if (!cancelled && Array.isArray(apiDocs)) {
+          const mappedDocs = apiDocs.map((d: any) => ({
+            ...d,
+            id: d.doctor_id || d.id,
+            name: d.doctor_name || d.name,
+            specialty: d.speciality_name || d.specialty || selectedSpecialty,
+            qualifications: d.qualification || d.qualifications || '',
+            dmhDoctorId: d.doctor_id,
+            dmhSpecialityId: d.speciality_id || selectedSpecId,
+            isAppAllowed: d.isApp === 'Y' || d.isApp === 'true' || d.isApp === true,
+          }));
+          setDoctorsList(mappedDocs);
+        }
+      } catch (err) {
+        console.error("Failed to fetch speciality_doctor:", err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    loadSpecialityDoctors();
+    return () => { cancelled = true; };
+  }, [selectedSpecialty, specialitiesList]);
 
   const uniqueSpecialties = useMemo(() => {
     const specialties = new Set<string>();
