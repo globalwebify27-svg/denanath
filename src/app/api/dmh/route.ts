@@ -290,9 +290,7 @@ export async function POST(request: Request) {
     const text = await response.text();
     let data;
     try {
-      const jsonStart = text.search(/[{[]/);
-      const cleanText = jsonStart > 0 && !text.trimStart().startsWith('<') ? text.slice(jsonStart) : text;
-      data = JSON.parse(cleanText);
+      data = JSON.parse(text);
       console.log(`[DMH API] Success -> ${action}:`, data);
     } catch (e) {
       console.error(`[DMH API] Error parsing JSON for ${action}:`, text);
