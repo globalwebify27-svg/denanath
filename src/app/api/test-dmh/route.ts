@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { POST as dmhPost } from '@/app/api/dmh/route';
 
 export async function GET(req: NextRequest) {
-  const { searchParams, origin } = new URL(req.url);
+  const { searchParams } = new URL(req.url);
   const action = searchParams.get('action') || 'speciality_doctor';
   const speciality_id = searchParams.get('speciality_id') || '8';
   const doctor_id = searchParams.get('doctor_id');
@@ -10,12 +11,12 @@ export async function GET(req: NextRequest) {
   if (doctor_id) payload.doctor_id = doctor_id;
 
   try {
-    const res = await fetch(`${origin}/api/dmh`, {
+    const proxyReq = new NextRequest(req.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      cache: 'no-store',
     });
+    const res = await dmhPost(proxyReq);
     const data = await res.json();
     return NextResponse.json({ request: payload, status: res.status, response: data });
   } catch (err: unknown) {
