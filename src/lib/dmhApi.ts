@@ -15,6 +15,7 @@ export const DMH_API_CONFIG = {
     doctor: 'doctorList.php',
     drAhis: 'doctorList.php',
     drAhisSpeciality: 'doctorList.php',
+    drSpecialityDr: 'doctorList.php',
     speciality_doctor: 'doctorList.php',
     opd_day_time: 'opdDayTime.php',
     check_date: 'checkDate.php',
