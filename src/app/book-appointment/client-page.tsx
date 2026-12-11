@@ -226,7 +226,7 @@ export default function BookAppointmentClientPage({ pageData }: { pageData: any 
             let resolvedServicePointId = urlServicePointId || "";
             if (urlSpecId) {
               try {
-                const docData = await fetchApi("speciality_doctor", { speciality_id: urlSpecId });
+                const docData = await fetchApi("drSpecialityDr", { speciality_id: urlSpecId });
                 const docs = docData?.doctorJSON || (Array.isArray(docData) ? docData : []);
                 if (Array.isArray(docs)) {
                   setDoctors(docs);
@@ -296,7 +296,7 @@ export default function BookAppointmentClientPage({ pageData }: { pageData: any 
     const loadDoctorsAndSchedule = async () => {
       if (selectedSpeciality) {
         setIsSearching(true);
-        const data = await fetchApi("speciality_doctor", { speciality_id: selectedSpeciality });
+        const data = await fetchApi("drSpecialityDr", { speciality_id: selectedSpeciality });
         if (!data) {
           setIsSearching(false);
           return;
@@ -397,7 +397,7 @@ export default function BookAppointmentClientPage({ pageData }: { pageData: any 
     // Fetch doctors directly for the selected speciality
     let currentDoctors: any[] = [];
     if (selectedSpeciality) {
-      const data = await fetchApi("speciality_doctor", { speciality_id: selectedSpeciality });
+      const data = await fetchApi("drSpecialityDr", { speciality_id: selectedSpeciality });
       const fetchedDocs = data?.doctorJSON || (Array.isArray(data) ? data : []);
       if (Array.isArray(fetchedDocs)) {
         currentDoctors = fetchedDocs;
