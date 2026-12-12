@@ -148,41 +148,11 @@ const DoctorScheduleCard = ({
       return mapping;
     }
 
-    // 2. Only if the DMH API returned no schedule or doctor is not on DMH API, fallback to database timings
-    let fallbackTimings: any[] = [];
-    if (typeof doc.timings === 'string' && doc.timings.trim().startsWith('[')) {
-      try { fallbackTimings = JSON.parse(doc.timings); } catch(e) {}
-    } else if (Array.isArray(doc.timings)) {
-      fallbackTimings = doc.timings;
-    }
-
-    fallbackTimings.forEach((t: any) => {
-      const dayStr = (t.day || "").toLowerCase();
-      const timeStr = t.time || "";
-      const branchStr = t.branch ? ` (${t.branch})` : "";
-      const displayStr = `${timeStr}${branchStr}`;
-      
-      if (dayStr.includes("mon") || dayStr.includes("monday")) mapping.Mon.push(displayStr);
-      if (dayStr.includes("tue") || dayStr.includes("tuesday")) mapping.Tue.push(displayStr);
-      if (dayStr.includes("wed") || dayStr.includes("wednesday")) mapping.Wed.push(displayStr);
-      if (dayStr.includes("thu") || dayStr.includes("thursday")) mapping.Thu.push(displayStr);
-      if (dayStr.includes("fri") || dayStr.includes("friday")) mapping.Fri.push(displayStr);
-      if (dayStr.includes("sat") || dayStr.includes("saturday")) mapping.Sat.push(displayStr);
-      if (dayStr.includes("sun") || dayStr.includes("sunday")) mapping.Sun.push(displayStr);
-      if (dayStr.includes("monday to saturday") || dayStr.includes("mon to sat")) {
-        mapping.Mon.push(displayStr); mapping.Tue.push(displayStr); mapping.Wed.push(displayStr);
-        mapping.Thu.push(displayStr); mapping.Fri.push(displayStr); mapping.Sat.push(displayStr);
-      } else if (dayStr.includes("monday to friday") || dayStr.includes("mon to fri")) {
-        mapping.Mon.push(displayStr); mapping.Tue.push(displayStr); mapping.Wed.push(displayStr);
-        mapping.Thu.push(displayStr); mapping.Fri.push(displayStr);
-      }
-    });
-
     for (const key in mapping) {
       mapping[key] = Array.from(new Set(mapping[key]));
     }
     return mapping;
-  }, [timings, doc.timings]);
+  }, [timings]);
 
   const docName = doc.doctor_name || doc.name || "";
   const qual = doc.qualification || doc.qualifications || "";
@@ -273,13 +243,6 @@ export default function OpdScheduleClientPage({ initialData }: { initialData?: a
         const specData = await specRes.json();
         let specs = specData?.drAhisSpecialityJSON || specData?.specialityJSON || (Array.isArray(specData) ? specData : []);
         setSpecialitiesList(specs);
-
-        const docRes = await fetch('/api/doctors');
-        const docs = await docRes.json();
-        
-        if (Array.isArray(docs) && docs.length > 0) {
-           setDoctorsList(docs);
-        }
       } catch (err) {
         console.error("Failed to fetch initial schedule data:", err);
       } finally {
