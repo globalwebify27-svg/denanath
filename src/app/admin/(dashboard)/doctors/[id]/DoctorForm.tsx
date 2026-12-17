@@ -83,6 +83,7 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
     qualifications: doctor?.qualifications || "",
     image: doctor?.image || "",
     timings: safeParse(doctor?.timings),
+    additionalOpd: safeParse(doctor?.additionalOpd),
     education: safeParse(doctor?.education).map((e: any) => typeof e === 'string' ? { degree: e, collegeName: '', year: '' } : e),
     training: safeParse(doctor?.training).map((t: any) => typeof t === 'string' ? { trainingName: t, institute: '', duration: '', completionYear: '' } : t),
     experience: safeParse(doctor?.experience).map((e: any) => typeof e === 'string' ? { specialist: e, organization: '', duration: '', completionYear: '' } : e),
@@ -312,6 +313,7 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
         body: JSON.stringify({
           ...formData,
           timings: JSON.stringify(formData.timings),
+          additionalOpd: JSON.stringify(formData.additionalOpd),
           education: JSON.stringify(formData.education.filter(Boolean)),
           training: JSON.stringify(formData.training.filter(Boolean)),
           experience: JSON.stringify(formData.experience.filter(Boolean)),
@@ -623,6 +625,88 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
         ))}
         {formData.timings.length === 0 && (
           <p className="text-gray-500 text-sm italic">No timings added yet.</p>
+        )}
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 className="text-lg font-bold text-gray-800">Additional OPD Availability</h3>
+          <button
+            type="button"
+            onClick={() =>
+              setFormData({
+                ...formData,
+                additionalOpd: [...formData.additionalOpd, { branch: "", day: "", time: "" }],
+              })
+            }
+            className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 bg-[#003360] text-white hover:bg-[#002545] rounded-xl text-xs font-bold transition-all duration-300 shadow-sm hover:shadow shrink-0 ml-auto"
+          >
+            <Plus size={14} /> Add Additional OPD
+          </button>
+        </div>
+        {formData.additionalOpd.length > 0 && (
+          <div className="hidden sm:flex gap-2 mb-2 px-3 text-sm font-bold text-gray-700 border-b border-gray-200 pb-2">
+            <div className="flex-1">Speciality</div>
+            <div className="flex-1">Day</div>
+            <div className="flex-1">Time</div>
+            <div className="w-[36px] text-center shrink-0">Action</div>
+          </div>
+        )}
+        {formData.additionalOpd.map((item: any, index: number) => (
+          <div key={index} className="flex flex-col sm:flex-row gap-2 mb-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+            <div className="w-full sm:flex-1 relative">
+              <CustomDropdown
+                name={`additional-opd-branch-${index}`}
+                placeholder="Select Speciality"
+                options={apiSpecialities.length > 0 ? apiSpecialities : departments}
+                value={item.branch}
+                onChange={(val: string) => {
+                  const updated = [...formData.additionalOpd];
+                  updated[index] = { ...updated[index], branch: val };
+                  setFormData({ ...formData, additionalOpd: updated });
+                }}
+                className="w-full !p-2 bg-white border border-gray-300 rounded-lg text-sm"
+                isMulti={true}
+              />
+            </div>
+            <input
+              type="text"
+              placeholder="Day (e.g. Monday to Saturday)"
+              value={item.day}
+              onChange={(e) => {
+                const updated = [...formData.additionalOpd];
+                updated[index] = { ...updated[index], day: e.target.value };
+                setFormData({ ...formData, additionalOpd: updated });
+              }}
+              className="w-full sm:flex-1 p-2 border border-gray-300 rounded-lg text-sm bg-white"
+            />
+            <input
+              type="text"
+              placeholder="Time (e.g. 9.00 am to 10.00 pm)"
+              value={item.time}
+              onChange={(e) => {
+                const updated = [...formData.additionalOpd];
+                updated[index] = { ...updated[index], time: e.target.value };
+                setFormData({ ...formData, additionalOpd: updated });
+              }}
+              className="w-full sm:flex-1 p-2 border border-gray-300 rounded-lg text-sm bg-white"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!window.confirm("Are you sure you want to remove this entry?")) return;
+                const updated = [...formData.additionalOpd];
+                updated.splice(index, 1);
+                setFormData({ ...formData, additionalOpd: updated });
+              }}
+              className="p-2 text-[#D9232D] hover:bg-red-50 rounded-lg shrink-0 self-end sm:self-auto"
+            >
+              <Trash2 size={20} color="#D9232D" />
+            </button>
+          </div>
+        ))}
+        {formData.additionalOpd.length === 0 && (
+          <p className="text-gray-500 text-sm italic">No additional OPD availability added yet.</p>
         )}
       </div>
 

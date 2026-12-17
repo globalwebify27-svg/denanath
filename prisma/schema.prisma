@@ -14,6 +14,7 @@ model Doctor {
   qualifications     String?
   specialty          String?
   timings            String?  @db.LongText
+  additionalOpd      String?  @db.LongText
   education          String?  @db.LongText
   training           String?  @db.LongText
   experience         String?  @db.LongText

@@ -60,6 +60,19 @@ const renderListItem = (item: any) => {
 
 
 export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: any }) {
+  const additionalOpdList = (() => {
+    const raw = initialDoctor?.additionalOpd;
+    if (Array.isArray(raw)) return raw.filter((x: any) => x && (x.branch || x.day || x.time));
+    if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x: any) => x && (x.branch || x.day || x.time)) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  })();
   const [doctor, setDoctor] = useState(initialDoctor);
   const [dynamicTimings, setDynamicTimings] = useState<any[]>([]);
   const [isLoadingTimings, setIsLoadingTimings] = useState(true);
@@ -293,12 +306,30 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                       </tbody>
                     </table>
                   </div>
-                  <div className="mt-0 rounded-b-xl border border-t-0 border-slate-200 bg-slate-50 py-2.5 px-4">
+                  <div className={`mt-0 ${additionalOpdList.length > 0 ? '' : 'rounded-b-xl'} border border-t-0 border-slate-200 bg-slate-50 py-2.5 px-4`}>
                     <p className="text-[#d9232d] text-xs font-bold text-center flex items-center justify-center gap-1.5 whitespace-nowrap">
                       <Phone className="w-3.5 h-3.5" />
                       For Appointment, please call <a href="tel:02040151100" className="hover:underline">020 4015 1100</a>
                     </p>
                   </div>
+                  {additionalOpdList.length > 0 && (
+                    <div className="rounded-b-xl border border-t-0 border-slate-200 bg-white overflow-x-auto">
+                      <div className="px-4 py-2 bg-[#007a87]/10 border-b border-slate-200 flex items-center gap-2">
+                        <span className="text-[11px] font-black text-[#002b5c] uppercase tracking-wider">Additional OPD Availability</span>
+                      </div>
+                      <table className="w-full text-[11px] sm:text-sm">
+                        <tbody className="divide-y divide-slate-100">
+                          {additionalOpdList.map((item: any, idx: number) => (
+                            <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
+                              <td className="py-3 px-3 sm:px-5 font-bold text-[#002b5c] uppercase whitespace-nowrap border-r border-slate-100 w-[28%]">{item.branch}</td>
+                              <td className="py-3 px-3 sm:px-4 text-slate-700 font-medium text-center whitespace-nowrap border-r border-slate-100 w-[22%]">{item.day}</td>
+                              <td className="py-3 px-4 sm:px-6 text-slate-600 text-center">{item.time}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               ) : doctor.timings && doctor.timings.length > 0 ? (
                 <div className="w-full sm:w-fit sm:min-w-[480px] max-w-full">
@@ -344,12 +375,30 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                       </tbody>
                     </table>
                   </div>
-                  <div className="mt-0 rounded-b-xl border border-t-0 border-slate-200 bg-slate-50 py-2.5 px-4">
+                  <div className={`mt-0 ${additionalOpdList.length > 0 ? '' : 'rounded-b-xl'} border border-t-0 border-slate-200 bg-slate-50 py-2.5 px-4`}>
                     <p className="text-[#d9232d] text-xs font-bold text-center flex items-center justify-center gap-1.5 whitespace-nowrap">
                       <Phone className="w-3.5 h-3.5" />
                       For Appointment, please call <a href="tel:02040151100" className="hover:underline">020 4015 1100</a>
                     </p>
                   </div>
+                  {additionalOpdList.length > 0 && (
+                    <div className="rounded-b-xl border border-t-0 border-slate-200 bg-white overflow-x-auto">
+                      <div className="px-4 py-2 bg-[#007a87]/10 border-b border-slate-200 flex items-center gap-2">
+                        <span className="text-[11px] font-black text-[#002b5c] uppercase tracking-wider">Additional OPD Availability</span>
+                      </div>
+                      <table className="w-full text-[11px] sm:text-sm">
+                        <tbody className="divide-y divide-slate-100">
+                          {additionalOpdList.map((item: any, idx: number) => (
+                            <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
+                              <td className="py-3 px-3 sm:px-5 font-bold text-[#002b5c] uppercase whitespace-nowrap border-r border-slate-100 w-[28%]">{item.branch}</td>
+                              <td className="py-3 px-3 sm:px-4 text-slate-700 font-medium text-center whitespace-nowrap border-r border-slate-100 w-[22%]">{item.day}</td>
+                              <td className="py-3 px-4 sm:px-6 text-slate-600 text-center">{item.time}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="w-full sm:w-fit sm:min-w-[480px] max-w-full p-4 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 font-medium text-sm flex flex-col items-center justify-center gap-2">

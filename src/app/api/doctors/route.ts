@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         qualifications: data.qualifications,
         image: data.image,
         timings: data.timings,
+        additionalOpd: data.additionalOpd,
         education: data.education,
         training: data.training,
         experience: data.experience,
