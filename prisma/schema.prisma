@@ -119,16 +119,17 @@ model AdminUser {
 
 model OnlinePaymentCategory {
   id                   Int                @id @default(autoincrement()) @map("category_id")
-  categoryName         String             @map("category_name") @db.VarChar(255)
-  friendlyCategoryName String?            @map("friendly_category_name") @db.VarChar(255)
-  sortOrder            Int?               @default(0) @map("sort_order")
+  categoryName         String             @map("name") @db.VarChar(100)
+  friendlyCategoryName String?            @map("category_frdly_url") @db.VarChar(100)
+  catTitle             String?            @map("cat_title") @db.VarChar(200)
   status               String?            @default("Active") @map("status") @db.VarChar(20)
-  langId               Int?               @map("lang_id")
-  siteId               Int?               @map("site_id")
   addedBy              Int?               @map("added_by")
   addedOn              DateTime?          @default(now()) @map("added_on")
-  modifiedBy           Int?               @map("modified_by")
-  modifiedOn           DateTime?          @updatedAt @map("modified_on")
+  adminEmail           String?            @map("admin_email") @db.VarChar(100)
+  mailSubject          String?            @map("mail_subject") @db.VarChar(500)
+  mailBody             String?            @map("mail_body") @db.LongText
+  sortOrder            Int?               @default(0) @map("sort")
+  expiryDate           DateTime?          @map("expiry_date")
   conferences          OnlineConference[]
 
   @@index([status])
