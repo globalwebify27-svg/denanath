@@ -42,6 +42,7 @@ export default function OutPatientClientForm({ initialData }: { initialData: any
       "Continuum visit charges are applicable to same consultant every after 10 days."
     ]),
     privateOpdText: initialData?.privateOpdText || "Private OPD : Few consultants also run Private OPD in the hospital wherein consultation will be available with prior appointment. 1st Visit Consultation charges are Rs.1000. Continumm Visit chares are Rs.500.",
+    exceptionalOpdHeading: initialData?.exceptionalOpdHeading || "Exceptional OPD consultation charges:",
     exceptionalOpdText: initialData?.exceptionalOpdText || "Exceptional specialities consultation charges are up to Rs. 1500."
   });
 
@@ -259,6 +260,14 @@ export default function OutPatientClientForm({ initialData }: { initialData: any
             </div>
 
             <div>
+              <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Exceptional OPD Heading</label>
+              <input
+                type="text"
+                value={data.exceptionalOpdHeading || ""}
+                onChange={e => handleChange('exceptionalOpdHeading', e.target.value)}
+                placeholder="Exceptional OPD consultation charges:"
+                className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 mb-3 focus:outline-none focus:ring-2 focus:ring-[#007a87]/30 focus:border-[#007a87]"
+              />
               <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-3">Exceptional OPD Text</label>
               <input 
                 type="text" 

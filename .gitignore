@@ -82,3 +82,15 @@ migrate.js
 print-schema.js
 doctor_details_dump*.html
 
+
+# Large SQL dumps & local backups
+dmhospital_cms-MsSQL-157.20.211.14/
+Backup-dmhospital_cms-157_20_211_14.sql
+dmhospital_cms_2026-12-07_11-57-08.sql
+in_patient_backup
+doctors.db
+*.bak
+scripts/migrate-inpatient-images.mjs
+scripts/import-payment-categories.mjs
+scripts/import-remaining-tables.mjs
+scripts/migrate-all-uploads.mjs

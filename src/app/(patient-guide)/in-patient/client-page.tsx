@@ -582,7 +582,11 @@ export default function InPatientClientPage({ pageData }: { pageData: any }) {
                       </div>
                     </div>
                     
-                    <p className="text-sm text-teal-700 bg-teal-50 p-3 rounded-lg border border-teal-100">* All the rooms have central oxygen & suction connection, attendant bed, bed-side locker.</p>
+                    {data?.roomNote !== "" && (
+                      <p className="text-sm text-teal-700 bg-teal-50 p-3 rounded-lg border border-teal-100">
+                        {data?.roomNote || "* All the rooms have central oxygen & suction connection, attendant bed, bed-side locker."}
+                      </p>
+                    )}
                   </div>
                 </section>
 
@@ -747,7 +751,7 @@ export default function InPatientClientPage({ pageData }: { pageData: any }) {
                   <div className="bg-white border border-slate-200 p-6 md:p-8 rounded-2xl shadow-sm">
                     <h4 style={{ fontSize: '14px', lineHeight: '24px' }} className="font-bold text-slate-800 mb-4 flex items-center gap-2">
                       <CheckCircle2 className="w-5 h-5 text-teal-600" />
-                      At the Mediclaim Department, you need to bring:
+                      {data?.preAuthDetails?.requirementsHeading || "At the Mediclaim Department, you need to bring:"}
                     </h4>
                     <ul className="space-y-3">
                       {preAuthDetails.requirements.map((req: string, i: number) => (

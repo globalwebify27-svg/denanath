@@ -173,3 +173,82 @@ model conference_list {
   duration        String? @db.VarChar(255)
   year            String? @db.VarChar(255)
 }
+
+model Country {
+  CountryID    Int      @id @default(autoincrement())
+  CountryName  String   @db.VarChar(150)
+  Status       Int?
+  ShippingRate Decimal? @db.Decimal(18, 2)
+  CountryCode  String?  @db.VarChar(50)
+
+  @@map("Country")
+}
+
+model State {
+  StateID   Int      @id @default(autoincrement())
+  CountryID Int?
+  StateName String?  @db.VarChar(100)
+  Status    Int?
+  TaxApply  String?  @db.VarChar(10)
+  TaxOption String?  @db.VarChar(50)
+  GST       Decimal? @db.Decimal(18, 2)
+  PST       Decimal? @db.Decimal(18, 2)
+  HST       Decimal? @db.Decimal(18, 2)
+  StateCode String?  @db.VarChar(50)
+
+  @@index([CountryID])
+  @@map("State")
+}
+
+model CityMt {
+  city_id    Int     @id @default(autoincrement())
+  country_id Int
+  state_id   Int
+  city_name  String? @db.VarChar(50)
+  latitude   Float?
+  longitude  Float?
+  TimeZone   String? @db.VarChar(50)
+  DmaId      Int?
+  Code       String? @db.VarChar(4)
+
+  @@index([country_id])
+  @@index([state_id])
+  @@map("city_mt")
+}
+
+model OnlinePayersDmh {
+  id                     Int       @id @default(autoincrement())
+  category_id            Int?
+  sub_cat_id             Int?
+  payer_name             String?   @db.VarChar(150)
+  name_of_whom_payment   String?   @db.VarChar(150)
+  contact_number         String?   @db.VarChar(100)
+  email_id               String?   @db.VarChar(100)
+  mrd_number             String?   @db.VarChar(20)
+  bill_number            String?   @db.VarChar(50)
+  txnAmount              Decimal?  @db.Decimal(18, 2)
+  txnCharges             Decimal?  @db.Decimal(18, 2)
+  service_date           DateTime?
+  address                String?   @db.VarChar(250)
+  city                   String?   @db.VarChar(100)
+  state                  String?   @db.VarChar(100)
+  country                String?   @db.VarChar(100)
+  person_type            String?   @db.VarChar(50)
+  qualification          String?   @db.VarChar(100)
+  dob                    DateTime?
+  institute_name         String?   @db.VarChar(200)
+  medical_council_reg_no String?   @db.VarChar(200)
+  comments               String?   @db.VarChar(500)
+  DmhTxnReferenceNo      String?   @db.VarChar(50)
+  txnReferenceNo         String?   @db.VarChar(50)
+  txnInitDate            DateTime?
+  txnStatus              String?   @db.VarChar(100)
+  txnStatusCode          String?   @db.VarChar(100)
+  ErrorStatus            String?   @db.VarChar(100)
+  ErrorDescription       String?   @db.VarChar(100)
+  txnDate                DateTime?
+
+  @@index([category_id])
+  @@index([sub_cat_id])
+  @@map("online_payers_dmh")
+}

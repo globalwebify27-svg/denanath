@@ -108,6 +108,7 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState({
     guidelines: formatListToHtml(initialData?.guidelines, defaultGuidelines),
+    roomNote: initialData?.roomNote ?? "* All the rooms have central oxygen & suction connection, attendant bed, bed-side locker.",
     mainBuildingRooms: initialData?.mainBuildingRooms ? initialData.mainBuildingRooms : [
       { id: 1, name: "GS Special Room A (Patient & Relative Room)", rate: "15000/-", fac: "One Attendant Bed, Attached Toilet- Attendant Bathroom, A/C As Well As Windows, Fan, Tv, Telephone, Sofaset, Refrigerator, Ward Robe" },
       { id: 3, name: "GS Special Room B", rate: "9000/-", fac: "One Attendant Bed, Attached Toilet- Attendant Bathroom, A/C As Well As Windows, Fan, Tv, Telephone, Sofaset, Refrigerator, Ward Robe," },
@@ -178,6 +179,7 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
     },
     preAuthDetails: {
       timing: initialData?.preAuthDetails?.timing || "For pre-authorization\n10.00 a.m. to 1.30 p.m. & 3 p.m. to 6 p.m. Mon. to Sat. & Sun. 10 a.m. to 2 p.m.",
+      requirementsHeading: initialData?.preAuthDetails?.requirementsHeading || "At the Mediclaim Department, you need to bring:",
       requirements: formatListToHtml(initialData?.preAuthDetails?.requirements, defaultPreAuthRequirements)
     },
     seoMetaTitle: initialData?.seoMetaTitle || "",
@@ -273,6 +275,7 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
       cashlessContacts: d.cashlessContacts,
       preAuthDetails: {
         timing: d.preAuthDetails.timing,
+        requirementsHeading: d.preAuthDetails.requirementsHeading,
         requirements: parseHtmlToList(d.preAuthDetails.requirements)
       },
       seoMetaTitle: d.seoMetaTitle,
@@ -601,6 +604,17 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
                 ))}
               </div>
             </div>
+
+            <div className="mt-6 pt-5 border-t border-slate-200">
+              <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Room Facilities Note</label>
+              <input
+                type="text"
+                value={data.roomNote ?? ""}
+                onChange={e => handleChange('roomNote', e.target.value)}
+                placeholder="* All the rooms have central oxygen & suction connection, attendant bed, bed-side locker."
+                className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#007a87]/30 focus:border-[#007a87]"
+              />
+            </div>
           </div>
         </div>
 
@@ -703,6 +717,14 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
             </div>
             <div>
               <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-3">Requirements (One per line)</label>
+              <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Requirements Heading</label>
+              <input
+                type="text"
+                value={data.preAuthDetails.requirementsHeading || ""}
+                onChange={e => updatePreAuthDetails('requirementsHeading', e.target.value)}
+                placeholder="At the Mediclaim Department, you need to bring:"
+                className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 mb-3 focus:outline-none focus:ring-2 focus:ring-[#007a87]/30 focus:border-[#007a87]"
+              />
               <QuillEditor value={data.preAuthDetails.requirements} onChange={content => updatePreAuthDetails('requirements', content)} />
             </div>
           </div>
