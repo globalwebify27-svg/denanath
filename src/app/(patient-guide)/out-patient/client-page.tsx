@@ -217,7 +217,7 @@ export default function OutPatientClientPage({ pageData }: { pageData: any }) {
                     </div>
 
                     <div>
-                      <h4 className="text-base font-bold text-[#002b5c] mb-3">{data?.exceptionalOpdHeading || "Exceptional OPD consultation charges:"}</h4>
+                      <h4 className="text-base font-bold text-[#002b5c] mb-3">{initialData?.exceptionalOpdHeading || "Exceptional OPD consultation charges:"}</h4>
                       <p className="text-base leading-[31px] font-normal text-slate-600">
                         {exceptionalOpdText}
                       </p>
