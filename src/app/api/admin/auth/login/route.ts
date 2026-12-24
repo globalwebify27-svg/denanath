@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     const response = NextResponse.json({ success: true, message: 'Logged in successfully', user: payload });
     response.cookies.set('adminAuth', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: req.headers.get('x-forwarded-proto') === 'https',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 // 1 day
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     // Non-httpOnly cookie for frontend to know who is logged in and their role
     response.cookies.set('adminData', JSON.stringify(payload), {
       httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
+      secure: req.headers.get('x-forwarded-proto') === 'https',
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24
