@@ -28,14 +28,7 @@ export default function SearchModal({ isOpen, onClose, doctors, departments }: S
       if (img && typeof img === "string" && img.trim() !== "" && !img.includes("unsplash.com")) {
         return img;
       }
-      const idToUse = docObj.dmhDoctorId || docObj.doctorId || docObj.doctor_id || docObj.id;
-      if (idToUse) {
-        const numericPart = String(idToUse).replace(/[^0-9]/g, "");
-        if (numericPart) {
-          return `https://www.dmhospital.org/images/Hospital/Doctor/Small-DMH/${numericPart}_Pic.jpg`;
-        }
-      }
-      return "https://www.dmhospital.org/images/Hospital/Doctor/Small-DMH/default.jpg";
+      return `https://ui-avatars.com/api/?name=${encodeURIComponent(docObj.name || docObj.doctor_name || "Doctor")}&background=e2e8f0&color=002b5c&size=128&rounded=true`;
     };
 
     const fetchApiData = async () => {
@@ -60,9 +53,11 @@ export default function SearchModal({ isOpen, onClose, doctors, departments }: S
                 bio: "Experienced specialist providing comprehensive clinical care and personalized treatment protocols."
               }));
               setApiDoctors(prev => {
-                const existingIds = new Set(prev.map(p => p.id));
+                const dbMap = new Map(mappedDbDocs.map(d => [d.id, d]));
+                const merged = prev.map(p => dbMap.get(p.id) || p);
+                const existingIds = new Set(merged.map(p => p.id));
                 const newDocs = mappedDbDocs.filter(d => !existingIds.has(d.id));
-                return [...prev, ...newDocs];
+                return [...merged, ...newDocs];
               });
             }
           })
@@ -274,8 +269,8 @@ export default function SearchModal({ isOpen, onClose, doctors, departments }: S
                                   className="w-full h-full object-cover"
                                   onError={(e) => {
                                     const target = e.currentTarget;
-                                    if (!target.src.includes('default.jpg')) {
-                                      target.src = "https://www.dmhospital.org/images/Hospital/Doctor/Small-DMH/default.jpg";
+                                    if (!target.src.includes('ui-avatars.com')) {
+                                      target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.name || 'Doctor')}&background=e2e8f0&color=002b5c&size=128&rounded=true`;
                                     }
                                   }}
                                 />
@@ -329,8 +324,8 @@ export default function SearchModal({ isOpen, onClose, doctors, departments }: S
                                     className="w-full h-full object-cover" 
                                     onError={(e) => {
                                       const target = e.currentTarget;
-                                      if (!target.src.includes('default.jpg')) {
-                                        target.src = "https://www.dmhospital.org/images/Hospital/Doctor/Small-DMH/default.jpg";
+                                      if (!target.src.includes('ui-avatars.com')) {
+                                        target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.name || 'Doctor')}&background=e2e8f0&color=002b5c&size=128&rounded=true`;
                                       }
                                     }}
                                   />
