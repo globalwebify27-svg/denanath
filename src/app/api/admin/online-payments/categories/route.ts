@@ -10,7 +10,7 @@ export async function POST(request: Request) {
         categoryName: body.categoryName,
         friendlyCategoryName: body.friendlyCategoryName || null,
         sortOrder: body.sortOrder ? Number(body.sortOrder) : 0,
-        status: body.status || 'Active',
+        status: body.status !== undefined ? (body.status === 'Active' || body.status === 1 || body.status === '1' ? 1 : 2) : 1,
       }
     });
 
@@ -35,7 +35,7 @@ export async function PUT(request: Request) {
         categoryName: body.categoryName,
         friendlyCategoryName: body.friendlyCategoryName || null,
         sortOrder: body.sortOrder ? Number(body.sortOrder) : 0,
-        status: body.status || 'Active',
+        status: body.status !== undefined ? (body.status === 'Active' || body.status === 1 || body.status === '1' ? 1 : 2) : 1,
       }
     });
 

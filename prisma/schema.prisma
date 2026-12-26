@@ -122,7 +122,7 @@ model OnlinePaymentCategory {
   categoryName         String             @map("name") @db.VarChar(100)
   friendlyCategoryName String?            @map("category_frdly_url") @db.VarChar(100)
   catTitle             String?            @map("cat_title") @db.VarChar(200)
-  status               String?            @default("Active") @map("status") @db.VarChar(20)
+  status               Int?               @default(1) @map("status") @db.TinyInt
   addedBy              Int?               @map("added_by")
   addedOn              DateTime?          @default(now()) @map("added_on")
   adminEmail           String?            @map("admin_email") @db.VarChar(100)

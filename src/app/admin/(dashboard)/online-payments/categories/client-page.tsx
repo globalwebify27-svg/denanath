@@ -9,7 +9,7 @@ export default function CategoriesClientPage({ initialCategories }: { initialCat
   const router = useRouter();
   const categories = initialCategories;
   const [editingCategory, setEditingCategory] = useState<any>(null);
-  const [formData, setFormData] = useState({ categoryName: '', friendlyCategoryName: '', sortOrder: 0, status: 'Active' });
+  const [formData, setFormData] = useState({ categoryName: '', friendlyCategoryName: '', sortOrder: 0, status: 1 });
   const [saving, setSaving] = useState(false);
 
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -20,7 +20,7 @@ export default function CategoriesClientPage({ initialCategories }: { initialCat
       categoryName: category.categoryName, 
       friendlyCategoryName: category.friendlyCategoryName || '', 
       sortOrder: category.sortOrder || 0, 
-      status: category.status || 'Active' 
+      status: category.status ?? 1 
     });
   };
 
@@ -30,7 +30,7 @@ export default function CategoriesClientPage({ initialCategories }: { initialCat
       categoryName: '', 
       friendlyCategoryName: '', 
       sortOrder: categories.length + 1, 
-      status: 'Active' 
+      status: 1 
     });
   };
 
@@ -122,9 +122,9 @@ export default function CategoriesClientPage({ initialCategories }: { initialCat
                   </td>
                   <td className="p-2 md:p-2">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
-                      category.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                      category.status === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
                     }`}>
-                      {category.status}
+                      {category.status === 1 ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   <td className="p-2 md:p-2 text-center">
@@ -213,8 +213,8 @@ export default function CategoriesClientPage({ initialCategories }: { initialCat
                   <CustomDropdown
                     name="status"
                     options={['Active', 'InActive']}
-                    value={formData.status}
-                    onChange={(val: string) => setFormData({ ...formData, status: val })}
+                    value={formData.status === 1 ? 'Active' : 'InActive'}
+                    onChange={(val: string) => setFormData({ ...formData, status: val === 'Active' ? 1 : 2 })}
                     className="w-full !py-3 bg-slate-50 border-slate-200 rounded-xl"
                     hideSearch={true}
                     hidePlaceholderOption={true}
