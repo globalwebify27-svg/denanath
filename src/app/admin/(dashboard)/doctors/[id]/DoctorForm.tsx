@@ -94,6 +94,28 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
     isAppAllowed: doctor?.isAppAllowed ?? true,
   });
 
+  const [newMap, setNewMap] = useState<Record<string, number[]>>({});
+
+  const markNew = (field: string, idx: number) => {
+    setNewMap((prev) => ({ ...prev, [field]: [idx, ...(prev[field] || [])] }));
+  };
+
+  const removeNew = (field: string, idx: number) => {
+    setNewMap((prev) => ({
+      ...prev,
+      [field]: (prev[field] || []).filter((i) => i !== idx).map((i) => (i > idx ? i - 1 : i)),
+    }));
+  };
+
+  const getOrderedIndices = (field: string, len: number) => {
+    const newIdxs = (newMap[field] || []).filter((i) => i >= 0 && i < len);
+    const rest: number[] = [];
+    for (let i = 0; i < len; i++) {
+      if (!newIdxs.includes(i)) rest.push(i);
+    }
+    return [...newIdxs, ...rest];
+  };
+
   const handleArrayChange = (field: string, index: number, value: string) => {
     const newArray = [...formData[field as keyof typeof formData] as string[]];
     newArray[index] = value;
@@ -112,12 +134,15 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
     const newArray = [...formData[field as keyof typeof formData] as string[]];
     newArray.splice(index, 1);
     setFormData({ ...formData, [field]: newArray });
+    removeNew(field, index);
   };
 
   const handleObjectArrayAdd = (field: string, template: any) => {
+    const current = formData[field as keyof typeof formData] as any[];
+    markNew(field, current.length);
     setFormData({
       ...formData,
-      [field]: [...(formData[field as keyof typeof formData] as any[]), template],
+      [field]: [...current, template],
     });
   };
 
@@ -134,6 +159,7 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
   };
 
   const handleTimingAdd = () => {
+    markNew("timings", formData.timings.length);
     setFormData({
       ...formData,
       timings: [...formData.timings, { branch: "", day: "", time: "" }],
@@ -145,6 +171,7 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
     const newTimings = [...formData.timings];
     newTimings.splice(index, 1);
     setFormData({ ...formData, timings: newTimings });
+    removeNew("timings", index);
   };
 
   const getDoctorPrefix = () => {
@@ -361,8 +388,13 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
           <div className="w-[36px] text-center shrink-0">Action</div>
         </div>
       )}
-      {(formData[field as keyof typeof formData] as any[]).map((item: any, index: number) => (
-        <div key={index} className="flex flex-col sm:flex-row gap-2 mb-2 bg-gray-50 p-3 rounded-lg border border-gray-200">
+      {getOrderedIndices(field, (formData[field as keyof typeof formData] as any[]).length).map((index: number) => {
+        const item = (formData[field as keyof typeof formData] as any[])[index];
+        if (!item) return null;
+        const isNew = (newMap[field] || []).includes(index);
+        return (
+        <div key={index} className={`flex flex-col sm:flex-row gap-2 mb-2 p-3 rounded-lg border ${isNew ? "bg-teal-50/50 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-gray-50 border-gray-200"}`}>
+          {isNew && <span className="self-start sm:self-center text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white shrink-0">New</span>}
           {columns.map(col => (
             <input
               key={col.key}
@@ -381,7 +413,8 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
             <Trash2 size={20} color="#D9232D" />
           </button>
         </div>
-      ))}
+        );
+      })}
       {(formData[field as keyof typeof formData] as any[]).length === 0 && (
         <p className="text-gray-500 text-sm italic">No items added yet.</p>
       )}
@@ -587,8 +620,13 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
             <div className="w-[36px] text-center shrink-0">Action</div>
           </div>
         )}
-        {formData.timings.map((timing: any, index: number) => (
-          <div key={index} className="flex flex-col sm:flex-row gap-2 mb-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+        {getOrderedIndices("timings", formData.timings.length).map((index: number) => {
+          const timing = formData.timings[index];
+          if (!timing) return null;
+          const isNew = (newMap["timings"] || []).includes(index);
+          return (
+          <div key={index} className={`flex flex-col sm:flex-row gap-2 mb-3 p-3 rounded-lg border ${isNew ? "bg-teal-50/50 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-gray-50 border-gray-200"}`}>
+            {isNew && <span className="self-start sm:self-center text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white shrink-0">New</span>}
             <div className="w-full sm:flex-1 relative">
               <CustomDropdown
                 name={`timing-branch-${index}`}
@@ -622,7 +660,8 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
               <Trash2 size={20} color="#D9232D" />
             </button>
           </div>
-        ))}
+          );
+        })}
         {formData.timings.length === 0 && (
           <p className="text-gray-500 text-sm italic">No timings added yet.</p>
         )}
@@ -633,12 +672,13 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
           <h3 className="text-lg font-bold text-gray-800">Additional OPD Availability</h3>
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              markNew("additionalOpd", formData.additionalOpd.length);
               setFormData({
                 ...formData,
                 additionalOpd: [...formData.additionalOpd, { branch: "", day: "", time: "" }],
-              })
-            }
+              });
+            }}
             className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 bg-[#003360] text-white hover:bg-[#002545] rounded-xl text-xs font-bold transition-all duration-300 shadow-sm hover:shadow shrink-0 ml-auto"
           >
             <Plus size={14} /> Add Additional OPD
@@ -652,8 +692,13 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
             <div className="w-[36px] text-center shrink-0">Action</div>
           </div>
         )}
-        {formData.additionalOpd.map((item: any, index: number) => (
-          <div key={index} className="flex flex-col sm:flex-row gap-2 mb-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
+        {getOrderedIndices("additionalOpd", formData.additionalOpd.length).map((index: number) => {
+          const item = formData.additionalOpd[index];
+          if (!item) return null;
+          const isNew = (newMap["additionalOpd"] || []).includes(index);
+          return (
+          <div key={index} className={`flex flex-col sm:flex-row gap-2 mb-3 p-3 rounded-lg border ${isNew ? "bg-teal-50/50 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-gray-50 border-gray-200"}`}>
+            {isNew && <span className="self-start sm:self-center text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white shrink-0">New</span>}
             <div className="w-full sm:flex-1 relative">
               <CustomDropdown
                 name={`additional-opd-branch-${index}`}
@@ -698,13 +743,15 @@ export default function DoctorForm({ doctor, id, departments = [], apiSpecialiti
                 const updated = [...formData.additionalOpd];
                 updated.splice(index, 1);
                 setFormData({ ...formData, additionalOpd: updated });
+                removeNew("additionalOpd", index);
               }}
               className="p-2 text-[#D9232D] hover:bg-red-50 rounded-lg shrink-0 self-end sm:self-auto"
             >
               <Trash2 size={20} color="#D9232D" />
             </button>
           </div>
-        ))}
+          );
+        })}
         {formData.additionalOpd.length === 0 && (
           <p className="text-gray-500 text-sm italic">No additional OPD availability added yet.</p>
         )}

@@ -205,12 +205,18 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
     });
   };
 
+  const [newRoomIds, setNewRoomIds] = useState<number[]>([]);
+
   const addMainRoom = () => {
-    setData({ ...data, mainBuildingRooms: [...data.mainBuildingRooms, { id: Date.now(), name: "", rate: "", fac: "", images: ["/images/hospital.webp"] }] });
+    const id = Date.now();
+    setNewRoomIds(prev => [id, ...prev]);
+    setData({ ...data, mainBuildingRooms: [...data.mainBuildingRooms, { id, name: "", rate: "", fac: "", images: ["/images/hospital.webp"] }] });
   };
 
   const addSuperRoom = () => {
-    setData({ ...data, superSpecialityRooms: [...data.superSpecialityRooms, { id: Date.now(), name: "", rate: "", fac: "", images: ["/images/hospital1.webp"] }] });
+    const id = Date.now();
+    setNewRoomIds(prev => [id, ...prev]);
+    setData({ ...data, superSpecialityRooms: [...data.superSpecialityRooms, { id, name: "", rate: "", fac: "", images: ["/images/hospital1.webp"] }] });
   };
 
   const removeMainRoom = (id: number) => {
@@ -464,8 +470,11 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
                 <button type="button" onClick={addMainRoom} className="text-xs font-bold text-white bg-[#003360] px-3 py-1.5 rounded-lg hover:bg-[#002b5c] shrink-0 ">Add Room</button>
               </div>
               <div className="space-y-3">
-                {data.mainBuildingRooms.map((r: any) => (
-                  <div key={r.id} className="grid grid-cols-12 gap-3 bg-white p-3 rounded-xl border border-slate-200">
+                {[...data.mainBuildingRooms.filter((r: any) => newRoomIds.includes(r.id)).reverse(), ...data.mainBuildingRooms.filter((r: any) => !newRoomIds.includes(r.id))].map((r: any) => {
+                  const isNew = newRoomIds.includes(r.id);
+                  return (
+                  <div key={r.id} className={`grid grid-cols-12 gap-3 p-3 rounded-xl border ${isNew ? "bg-teal-50/50 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-white border-slate-200"}`}>
+                    {isNew && <div className="col-span-12"><span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white">New</span></div>}
                     <div className="col-span-4">
                       <input type="text" value={r.name} onChange={(e) => updateMainRoom(r.id, 'name', e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm" placeholder="Room Name" />
                     </div>
@@ -527,7 +536,8 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -538,8 +548,11 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
                 <button type="button" onClick={addSuperRoom} className="text-xs font-bold text-white bg-[#003360] px-3 py-1.5 rounded-lg hover:bg-[#002b5c] shrink-0 ">Add Room</button>
               </div>
               <div className="space-y-3">
-                {data.superSpecialityRooms.map((r: any) => (
-                  <div key={r.id} className="grid grid-cols-12 gap-3 bg-white p-3 rounded-xl border border-slate-200">
+                {[...data.superSpecialityRooms.filter((r: any) => newRoomIds.includes(r.id)).reverse(), ...data.superSpecialityRooms.filter((r: any) => !newRoomIds.includes(r.id))].map((r: any) => {
+                  const isNew = newRoomIds.includes(r.id);
+                  return (
+                  <div key={r.id} className={`grid grid-cols-12 gap-3 p-3 rounded-xl border ${isNew ? "bg-teal-50/50 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-white border-slate-200"}`}>
+                    {isNew && <div className="col-span-12"><span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white">New</span></div>}
                     <div className="col-span-4">
                       <input type="text" value={r.name} onChange={(e) => updateSuperRoom(r.id, 'name', e.target.value)} className="w-full p-2 border border-slate-200 rounded text-sm" placeholder="Room Name" />
                     </div>
@@ -601,7 +614,8 @@ export default function InPatientClientForm({ initialData }: { initialData: any 
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
