@@ -14,15 +14,19 @@ export default function CathlabClientForm({ initialData }: { initialData: any })
     setData(prev => ({ ...prev, [field]: value }));
   };
 
+  const [newIndices, setNewIndices] = useState<number[]>([]);
+
   const addRow = () => {
+    const newIndex = data.tableData.length;
     const newRow = {
-      srNo: String(data.tableData.length + 1),
+      srNo: String(newIndex + 1),
       item: "",
       category: "DRUG ELUTING",
       manufacturer: "",
       mrp: ""
     };
     setData(prev => ({ ...prev, tableData: [...prev.tableData, newRow] }));
+    setNewIndices(prev => [newIndex, ...prev]);
   };
 
   const updateRow = (index: number, key: string, value: string) => {
@@ -40,6 +44,7 @@ export default function CathlabClientForm({ initialData }: { initialData: any })
       const renumbered = newTable.map((row: any, i: number) => ({ ...row, srNo: String(i + 1) }));
       return { ...prev, tableData: renumbered };
     });
+    setNewIndices(prev => prev.filter(i => i !== index).map(i => (i > index ? i - 1 : i)));
   };
 
   return (
@@ -71,8 +76,12 @@ export default function CathlabClientForm({ initialData }: { initialData: any })
         </div>
         
         <div className="space-y-4">
-          {data.tableData.map((row: any, idx: number) => (
-            <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          {[...newIndices, ...data.tableData.map((_: any, i: number) => i).filter((i: number) => !newIndices.includes(i))].map((idx: number) => {
+            const row = data.tableData[idx];
+            if (!row) return null;
+            const isNew = newIndices.includes(idx);
+            return (
+            <div key={idx} className={`p-4 rounded-xl border relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end ${isNew ? "bg-teal-50/40 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-slate-50 border-slate-200"}`}>
               <button type="button" onClick={() => removeRow(idx)} className="absolute top-2 right-2 p-1.5 bg-red-100 text-red-600 hover:bg-red-200 rounded-lg shadow-sm z-10">
                 <Trash2 size={16} />
               </button>
@@ -102,7 +111,8 @@ export default function CathlabClientForm({ initialData }: { initialData: any })
               </div>
               
             </div>
-          ))}
+            );
+          })}
           {data.tableData.length === 0 && (
             <p className="text-slate-500 text-center py-6">No rows added yet.</p>
           )}

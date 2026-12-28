@@ -45,7 +45,13 @@ export interface GlobalSearchResults {
   services: SearchServiceResult[];
 }
 
-// Helper: Extract human-readable text from JSON stored in siteSetting
+// Helper: Extract human-readable visible text from JSON stored in siteSetting
+const IGNORED_SETTING_KEYS = new Set([
+  "seoKeywords", "seoMetaDescription", "seoMetaTitle", "metaTitle", "metaKeyword", "metaDescription",
+  "image", "images", "url", "href", "slug", "id", "icon", "videoUrl", "pdfUrl",
+  "institutionalDonors", "donationInKind", "individualDonorsMoreThan1Cr", "individualDonors50to1Cr", "jobs"
+]);
+
 function extractTextFromSetting(settingValue: string): string {
   try {
     const parsed = JSON.parse(settingValue);
@@ -53,11 +59,16 @@ function extractTextFromSetting(settingValue: string): string {
     const walk = (obj: any) => {
       if (!obj) return;
       if (typeof obj === "string") {
-        texts.push(obj.replace(/<[^>]*>?/gm, " "));
+        if (!obj.startsWith("http") && !obj.startsWith("/uploads/")) {
+          texts.push(obj.replace(/<[^>]*>?/gm, " "));
+        }
       } else if (Array.isArray(obj)) {
         obj.forEach(walk);
       } else if (typeof obj === "object") {
-        Object.values(obj).forEach(walk);
+        for (const [k, v] of Object.entries(obj)) {
+          if (IGNORED_SETTING_KEYS.has(k)) continue;
+          walk(v);
+        }
       }
     };
     walk(parsed);
@@ -85,6 +96,7 @@ export async function performGlobalSearch(rawQuery: string): Promise<GlobalSearc
 
   // 1. Fetch relevant siteSettings in parallel
   const settingKeys = SITE_SEARCH_CATALOG.map((c) => c.settingKey).filter(Boolean) as string[];
+  if (!settingKeys.includes("page_hospital_careers")) settingKeys.push("page_hospital_careers");
   const siteSettings = await prisma.siteSetting.findMany({
     where: { key: { in: settingKeys } },
     select: { key: true, value: true },
@@ -93,6 +105,9 @@ export async function performGlobalSearch(rawQuery: string): Promise<GlobalSearc
   siteSettings.forEach((s: { key: string; value: string | null }) => {
     if (s.value) settingsMap.set(s.key, extractTextFromSetting(s.value));
   });
+  if (!settingsMap.get("page_careers") && settingsMap.get("page_hospital_careers")) {
+    settingsMap.set("page_careers", settingsMap.get("page_hospital_careers")!);
+  }
 
   // 2. Fetch DB entities in parallel
   const [dbDepartments, dbDoctors, dbServices, dbDynamicPages] = await Promise.all([
@@ -171,12 +186,14 @@ export async function performGlobalSearch(rawQuery: string): Promise<GlobalSearc
       score += 200;
     }
 
-    // Token scoring
+    // Token scoring — only match actual page title & actual page content (avoid false matches from hidden keywords)
     for (const token of tokens) {
       if (titleLower.includes(token)) score += 30;
-      if (keywordsJoined.includes(token)) score += 20;
-      if (descLower.includes(token)) score += 10;
-      if (settingContentLower.includes(token)) score += 5;
+      if (settingContentLower.includes(token)) score += 10;
+      if (!item.settingKey) {
+        if (keywordsJoined.includes(token)) score += 20;
+        if (descLower.includes(token)) score += 10;
+      }
     }
 
     if (score > 0) {

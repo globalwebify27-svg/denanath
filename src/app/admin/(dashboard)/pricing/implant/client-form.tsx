@@ -14,9 +14,12 @@ export default function ImplantClientForm({ initialData }: { initialData: any })
     setData(prev => ({ ...prev, [field]: value }));
   };
 
+  const [newIndices, setNewIndices] = useState<number[]>([]);
+
   const addRow = () => {
+    const newIndex = data.tableData.length;
     const newRow = {
-      srNo: String(data.tableData.length + 1),
+      srNo: String(newIndex + 1),
       system: "",
       component: "",
       feature: "",
@@ -27,6 +30,7 @@ export default function ImplantClientForm({ initialData }: { initialData: any })
       rate: ""
     };
     setData(prev => ({ ...prev, tableData: [...prev.tableData, newRow] }));
+    setNewIndices(prev => [newIndex, ...prev]);
   };
 
   const updateRow = (index: number, key: string, value: string) => {
@@ -45,6 +49,7 @@ export default function ImplantClientForm({ initialData }: { initialData: any })
       const renumbered = newTable.map((row: any, i: number) => ({ ...row, srNo: String(i + 1) }));
       return { ...prev, tableData: renumbered };
     });
+    setNewIndices(prev => prev.filter(i => i !== index).map(i => (i > index ? i - 1 : i)));
   };
 
   return (
@@ -76,14 +81,19 @@ export default function ImplantClientForm({ initialData }: { initialData: any })
         </div>
         
         <div className="space-y-6">
-          {data.tableData.map((row: any, idx: number) => (
-            <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-slate-200 relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[...newIndices, ...data.tableData.map((_: any, i: number) => i).filter((i: number) => !newIndices.includes(i))].map((idx: number) => {
+            const row = data.tableData[idx];
+            if (!row) return null;
+            const isNew = newIndices.includes(idx);
+            return (
+            <div key={idx} className={`p-4 rounded-xl border relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 ${isNew ? "bg-teal-50/40 border-[#007a87] ring-2 ring-[#007a87]/20" : "bg-slate-50 border-slate-200"}`}>
               <button type="button" onClick={() => removeRow(idx)} className="absolute top-4 right-4 p-2 text-red-500 hover:bg-red-50 rounded-lg z-10">
                 <Trash2 size={18} />
               </button>
               
               <div className="lg:col-span-4 flex items-center gap-2 mb-2 border-b border-slate-200 pb-2">
                 <span className="font-bold text-slate-500 bg-white px-2 py-1 rounded border border-slate-200">#{row.srNo}</span>
+                {isNew && <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#007a87] text-white">New</span>}
               </div>
 
               <div>
@@ -124,7 +134,8 @@ export default function ImplantClientForm({ initialData }: { initialData: any })
               </div>
               
             </div>
-          ))}
+            );
+          })}
           {data.tableData.length === 0 && (
             <p className="text-slate-500 text-center py-6">No rows added yet.</p>
           )}

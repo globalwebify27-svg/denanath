@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import AdminAlertListener from "./components/AdminAlertListener";
+import UnsavedChangesGuard from "./components/UnsavedChangesGuard";
 
 export default async function AdminLayout({
   children,
@@ -32,6 +33,7 @@ export default async function AdminLayout({
     <div className="flex h-screen bg-[#f4f7fb] overflow-hidden" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <Suspense fallback={null}>
         <AdminAlertListener />
+        <UnsavedChangesGuard />
       </Suspense>
       <AdminSidebar dynamicPages={dynamicPages} permissions={adminPermissions} />
       <main className="flex-1 overflow-y-auto bg-[#f4f7fb]/50">

@@ -375,11 +375,23 @@ export default function AdminSidebar({
           })}
         </nav>
 
-        {/* Interactions Section (Logout) */}
-          <div className="p-4 shrink-0 mt-auto">
-            <div className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-3 px-2">
+        {/* Interactions Section (Change Password & Logout) */}
+          <div className="p-4 shrink-0 mt-auto space-y-2">
+            <div className="text-[10px] font-bold text-gray-600 uppercase tracking-widest mb-2 px-2">
               Interactions
             </div>
+            <Link
+              href="/admin/change-password"
+              onClick={() => setIsMobileOpen(false)}
+              className={`w-full flex items-center gap-3 p-3 text-sm font-semibold rounded-lg transition-colors ${
+                pathname === '/admin/change-password'
+                  ? 'bg-[#007a87] text-white'
+                  : 'text-gray-300 bg-white/5 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+              Change Password
+            </Link>
             <button
               onClick={async () => {
                 await fetch('/api/admin/auth/logout', { method: 'POST' });
