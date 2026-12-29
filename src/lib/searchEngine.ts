@@ -49,7 +49,7 @@ export interface GlobalSearchResults {
 const IGNORED_SETTING_KEYS = new Set([
   "seoKeywords", "seoMetaDescription", "seoMetaTitle", "metaTitle", "metaKeyword", "metaDescription",
   "image", "images", "url", "href", "slug", "id", "icon", "videoUrl", "pdfUrl",
-  "institutionalDonors", "donationInKind", "individualDonorsMoreThan1Cr", "individualDonors50to1Cr", "jobs"
+  "institutionalDonors", "donationInKind", "individualDonorsMoreThan1Cr", "individualDonors50to1Cr", "individualDonors1to25", "jobs"
 ]);
 
 function extractTextFromSetting(settingValue: string): string {

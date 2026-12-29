@@ -16,6 +16,7 @@ export default function SupportDonationsClientForm({ initialData }: { initialDat
     donationInKind: formatListToHtml(initialData.donationInKind),
     individualDonorsMoreThan1Cr: formatListToHtml(initialData.individualDonorsMoreThan1Cr),
     individualDonors50to1Cr: formatListToHtml(initialData.individualDonors50to1Cr),
+    individualDonors1to25: formatListToHtml(initialData.individualDonors1to25),
     individualDonorsUpto1: formatListToHtml(initialData.individualDonorsUpto1)
   });
 
@@ -35,6 +36,7 @@ export default function SupportDonationsClientForm({ initialData }: { initialDat
     donationInKind: parseHtmlToList(data.donationInKind),
     individualDonorsMoreThan1Cr: parseHtmlToList(data.individualDonorsMoreThan1Cr),
     individualDonors50to1Cr: parseHtmlToList(data.individualDonors50to1Cr),
+    individualDonors1to25: parseHtmlToList(data.individualDonors1to25),
     individualDonorsUpto1: parseHtmlToList(data.individualDonorsUpto1)
   });
 
@@ -128,6 +130,10 @@ export default function SupportDonationsClientForm({ initialData }: { initialDat
               <QuillEditor value={data.individualDonors50to1Cr} onChange={content => handleChange('individualDonors50to1Cr', content)} />
             </div>
             <div>
+              <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-3">1 Lakh to 25 Lakh</label>
+              <QuillEditor value={data.individualDonors1to25} onChange={content => handleChange('individualDonors1to25', content)} />
+            </div>
+            <div className="md:col-span-2">
               <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-3">Up to 1 Lakh</label>
               <QuillEditor value={data.individualDonorsUpto1} onChange={content => handleChange('individualDonorsUpto1', content)} />
             </div>
