@@ -94,9 +94,9 @@ export default function ConferencesClientPage({ initialConferences }: { initialC
                   </td>
                   <td className="p-2 md:p-2">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
-                      conf.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                      conf.status === 1 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
                     }`}>
-                      {conf.status}
+                      {conf.status === 1 ? 'Active' : 'Inactive'}
                     </span>
                   </td>
                   <td className="p-2 md:p-2 text-center">

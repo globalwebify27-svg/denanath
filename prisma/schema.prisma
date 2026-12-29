@@ -142,19 +142,19 @@ model OnlineConference {
   onlinePaCategoryId   Int                   @map("online_pa_category_id")
   conferenceTitle      String                @map("conference_title") @db.VarChar(150)
   dropDownTitle        String                @map("drop_down_title") @db.VarChar(150)
-  friendlyTitle        String                @map("friendly_title") @db.VarChar(100)
-  conferenceFee        Decimal?              @default(0.00) @map("conference_fee") @db.Decimal(12, 2)
+  friendlyTitle        String?               @map("friendly_title") @db.VarChar(150)
+  conferenceFee        Decimal?              @default(0.00) @map("conference_fee") @db.Decimal(18, 2)
   conferenceLongDesc   String?               @map("conference_long_desc") @db.LongText
-  conferenceDate       DateTime?             @map("conference_date") @db.Date
+  conferenceDate       DateTime?             @map("conference_date")
   sort                 Int?                  @default(0) @map("sort")
-  status               String?               @default("Active") @map("status") @db.VarChar(20)
-  metaTitle            String?               @map("meta_title") @db.VarChar(150)
-  metaKeyword          String?               @map("meta_keyword") @db.VarChar(255)
-  metaDescription      String?               @map("meta_description") @db.Text
-  showInFront          Boolean?              @default(false) @map("show_in_front")
-  conferenceImageName  String?               @map("conference_image_name") @db.VarChar(255)
-  conferenceExpiryDate DateTime?             @map("conference_expiry_date") @db.Date
-  confAdminEmail       String?               @map("conf_admin_email") @db.VarChar(255)
+  status               Int?                  @default(1) @map("status") @db.TinyInt
+  metaTitle            String?               @map("meta_title") @db.VarChar(250)
+  metaKeyword          String?               @map("meta_keyword") @db.VarChar(500)
+  metaDescription      String?               @map("meta_description") @db.VarChar(500)
+  showInFront          Int?                  @default(0) @map("show_in_front") @db.TinyInt
+  conferenceImageName  String?               @map("conference_image_name") @db.VarChar(100)
+  conferenceExpiryDate DateTime?             @map("conference_expiry_date")
+  confAdminEmail       String?               @map("conf_admin_email") @db.VarChar(100)
   confMailSubject      String?               @map("conf_mail_subject") @db.VarChar(500)
   confMailBody         String?               @map("conf_mail_body") @db.LongText
   confRegLimit         Int?                  @map("conf_reg_limit")

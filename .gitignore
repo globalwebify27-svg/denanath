@@ -94,3 +94,4 @@ scripts/migrate-inpatient-images.mjs
 scripts/import-payment-categories.mjs
 scripts/import-remaining-tables.mjs
 scripts/migrate-all-uploads.mjs
+scripts/import-online-conferences.mjs

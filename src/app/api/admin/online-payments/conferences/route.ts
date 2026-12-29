@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(request: Request) {
@@ -16,9 +16,9 @@ export async function POST(request: Request) {
         conferenceFee: body.fees ? parseFloat(body.fees) : 0,
         conferenceDate: body.startDate ? new Date(body.startDate) : null,
         conferenceExpiryDate: body.expiryDate ? new Date(body.expiryDate) : null,
-        status: body.status,
+        status: body.status === 'Active' || body.status === 1 || body.status === '1' ? 1 : 2,
         sort: Number(body.sortOrder),
-        showInFront: body.showOnFront,
+        showInFront: body.showOnFront === true || body.showOnFront === 1 || body.showOnFront === '1' ? 1 : 0,
         confRegLimit: body.registrationLimit ? Number(body.registrationLimit) : null,
         conferenceLongDesc: body.longDescription,
         confAdminEmail: body.adminMailId,
