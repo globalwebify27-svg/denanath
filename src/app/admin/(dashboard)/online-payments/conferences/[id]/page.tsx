@@ -15,7 +15,7 @@ export default async function EditConferencePage({ params }: { params: Promise<{
       where: { id }
     }),
     prisma.onlinePaymentCategory.findMany({
-      where: { status: 'Active' },
+      where: { status: 1 },
       orderBy: { sortOrder: 'asc' }
     })
   ]);
