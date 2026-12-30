@@ -463,7 +463,11 @@ export default function EventsClientForm({ initialEvents }: { initialEvents: any
 
     const isEditing = editingEventIndex !== null && editingEventIndex >= 0 && editingEventIndex < events.length;
     const existingId = isEditing ? events[editingEventIndex]?.id : null;
-    const eventId = existingId || "event-" + Date.now();
+    const maxNum = events.reduce((max, ev) => {
+      const m = String(ev?.id || "").match(/^event-(\d+)$/);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 0);
+    const eventId = existingId || `event-${String(maxNum + 1).padStart(3, "0")}`;
 
     const formattedEvent = {
       id: eventId,

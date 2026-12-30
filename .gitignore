@@ -84,6 +84,7 @@ doctor_details_dump*.html
 
 
 # Large SQL dumps & local backups
+backup/
 dmhospital_cms-MsSQL-157.20.211.14/
 Backup-dmhospital_cms-157_20_211_14.sql
 dmhospital_cms_2026-12-07_11-57-08.sql

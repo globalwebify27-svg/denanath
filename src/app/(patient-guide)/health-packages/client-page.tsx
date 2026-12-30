@@ -13,7 +13,9 @@ export default function HealthPackagesClientPage({ pageData }: { pageData: any }
     womenNote = "Pregnant woman or those suspecting pregnancy should inform us and are advised to avoid X-rays or similar test. It is advisable to refrain from undergoing any health check up during menstruation.",
     appointmentPhones = ["020 – 40151011", "020 – 40151015", "9158885173"],
     appointmentTimings = "Mon to Sat, 10 a.m. to 6 p.m.",
-    appointmentEmail = "pr@dmhospital.org"
+    appointmentEmail = "pr@dmhospital.org",
+    qrCodeLabel = "For first time registration please refer to this QR code.",
+    qrCodeImage = ""
   } = pageData || {};
 
   const parseHtmlLines = (htmlLines: string[]) => {
@@ -182,6 +184,21 @@ export default function HealthPackagesClientPage({ pageData }: { pageData: any }
                           )}
                         </div>
                       </div>
+
+                      {qrCodeImage && (
+                        <div className="mt-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+                          <h4 className="text-sm font-bold text-[#002b5c] mb-4">
+                            {qrCodeLabel || "For first time registration please refer to this QR code."}
+                          </h4>
+                          <div className="inline-block p-2 bg-white border border-slate-200 rounded-xl">
+                            <img
+                              src={qrCodeImage}
+                              alt={qrCodeLabel || "First time registration QR code"}
+                              className="w-[150px] h-[150px] object-contain"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </section>
 
                     {/* Corporate Companies */}

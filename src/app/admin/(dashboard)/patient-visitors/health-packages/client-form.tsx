@@ -56,7 +56,9 @@ export default function HealthPackagesClientForm({ initialData }: { initialData:
     womenNote: initialData?.womenNote !== undefined ? initialData.womenNote : "Pregnant woman or those suspecting pregnancy should inform us and are advised to avoid X-rays or similar test. It is advisable to refrain from undergoing any health check up during menstruation.",
     appointmentPhones: initialData?.appointmentPhones ? initialData.appointmentPhones.join('\n') : "020 – 40151011\n020 – 40151015\n9158885173",
     appointmentTimings: initialData?.appointmentTimings !== undefined ? initialData.appointmentTimings : "Mon to Sat, 10 a.m. to 6 p.m.",
-    appointmentEmail: initialData?.appointmentEmail !== undefined ? initialData.appointmentEmail : "pr@dmhospital.org"
+    appointmentEmail: initialData?.appointmentEmail !== undefined ? initialData.appointmentEmail : "pr@dmhospital.org",
+    qrCodeLabel: initialData?.qrCodeLabel !== undefined ? initialData.qrCodeLabel : "For first time registration please refer to this QR code.",
+    qrCodeImage: initialData?.qrCodeImage || ""
   });
 
   const handleChange = (field: string, value: string) => {
@@ -98,7 +100,9 @@ export default function HealthPackagesClientForm({ initialData }: { initialData:
       womenNote: data.womenNote,
       appointmentPhones: data.appointmentPhones.split('\n').map((s: string) => s.trim()).filter((s: string) => s),
       appointmentTimings: data.appointmentTimings,
-      appointmentEmail: data.appointmentEmail
+      appointmentEmail: data.appointmentEmail,
+      qrCodeLabel: data.qrCodeLabel,
+      qrCodeImage: data.qrCodeImage
     };
     return JSON.stringify(payload);
   };
@@ -208,6 +212,28 @@ export default function HealthPackagesClientForm({ initialData }: { initialData:
                     onChange={(e) => handleChange('appointmentEmail', e.target.value)}
                     className="w-full p-3 border border-gray-200 rounded-lg focus:ring-[#007a87] focus:outline-none text-sm"
                   />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Registration QR Code Label</label>
+                  <input 
+                    type="text" 
+                    value={data.qrCodeLabel} 
+                    onChange={(e) => handleChange('qrCodeLabel', e.target.value)}
+                    className="w-full p-3 border border-gray-200 rounded-lg focus:ring-[#007a87] focus:outline-none text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Registration QR Code Image URL</label>
+                  <input 
+                    type="text" 
+                    value={data.qrCodeImage} 
+                    onChange={(e) => handleChange('qrCodeImage', e.target.value)}
+                    placeholder="https://..."
+                    className="w-full p-3 border border-gray-200 rounded-lg focus:ring-[#007a87] focus:outline-none text-sm"
+                  />
+                  {data.qrCodeImage && (
+                    <img src={data.qrCodeImage} alt="QR Preview" className="mt-2 w-24 h-24 object-contain border border-slate-200 rounded-lg bg-white p-1" />
+                  )}
                 </div>
               </div>
             </div>
