@@ -2,9 +2,11 @@
 import QuillEditor, { formatListToHtml, parseHtmlToList } from "@/components/QuillEditor";
 
 import { useState } from "react";
-import {  Plus, Trash2, CheckCircle2, Building2, FileText, IndianRupee } from "lucide-react";
+import { Plus, Trash2, CheckCircle2, Building2, FileText, IndianRupee, Upload } from "lucide-react";
+import { useImageUpload, UploadSpinner } from "@/components/UploadOverlay";
 
 export default function HealthPackagesClientForm({ initialData }: { initialData: any }) {
+  const { uploading, handleUpload } = useImageUpload();
   const [data, setData] = useState({
     packages: initialData?.packages ? initialData.packages.map((p: any) => ({
       ...p,
@@ -223,16 +225,37 @@ export default function HealthPackagesClientForm({ initialData }: { initialData:
                   />
                 </div>
                 <div>
-                  <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Registration QR Code Image URL</label>
-                  <input 
-                    type="text" 
-                    value={data.qrCodeImage} 
-                    onChange={(e) => handleChange('qrCodeImage', e.target.value)}
-                    placeholder="https://..."
-                    className="w-full p-3 border border-gray-200 rounded-lg focus:ring-[#007a87] focus:outline-none text-sm"
-                  />
-                  {data.qrCodeImage && (
-                    <img src={data.qrCodeImage} alt="QR Preview" className="mt-2 w-24 h-24 object-contain border border-slate-200 rounded-lg bg-white p-1" />
+                  <label className="block text-[13px] font-extrabold text-slate-700 uppercase tracking-widest mb-2">Registration QR Code Image</label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input 
+                      type="text" 
+                      value={data.qrCodeImage} 
+                      onChange={(e) => handleChange('qrCodeImage', e.target.value)}
+                      placeholder="https://... or upload image"
+                      className="flex-1 p-3 border border-gray-200 rounded-lg focus:ring-[#007a87] focus:outline-none text-sm"
+                    />
+                    <label className="inline-flex items-center justify-center gap-2 px-4 py-3 bg-[#007a87] hover:bg-[#00616b] text-white rounded-lg text-sm font-bold cursor-pointer transition-colors shrink-0">
+                      <Upload className="w-4 h-4" />
+                      <span>Upload</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const url = await handleUpload(file, "health-packages-qr");
+                          if (url) handleChange("qrCodeImage", url);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {(data.qrCodeImage || uploading("health-packages-qr")) && (
+                    <div className="relative inline-block mt-3">
+                      {uploading("health-packages-qr") && <UploadSpinner />}
+                      <img src={data.qrCodeImage || undefined} alt="QR Preview" className="w-24 h-24 object-contain border border-slate-200 rounded-lg bg-white p-1" />
+                    </div>
                   )}
                 </div>
               </div>
