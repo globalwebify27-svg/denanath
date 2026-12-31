@@ -123,8 +123,8 @@ async function main() {
   const inserts = content.split(/^INSERT \[dbo\]\.\[cms_pagelist\] /m).slice(1);
 
   const targets = [
-    { menu: "ArogyaDarpan", slug: "arogya-darpan", navbarMenu: "General" },
-    { menu: "PPBMWorkshop", slug: "ppbm-workshop", navbarMenu: "Academics" },
+    { menu: "ArogyaDarpan", slug: "arogya-darpan", navbarMenu: "" },
+    { menu: "PPBMWorkshop", slug: "ppbm-workshop", navbarMenu: "" },
   ];
 
   for (const t of targets) {

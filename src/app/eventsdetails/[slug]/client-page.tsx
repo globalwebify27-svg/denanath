@@ -121,7 +121,7 @@ export default function EventsClientPage({ events = [], pageData }: { events: an
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 
                 {/* Left Column: Content */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className={`${organizers && organizers.length > 0 && organizers[0].name !== "" ? "lg:col-span-2" : "lg:col-span-3"} space-y-6`}>
                   
                   {/* Event Overview */}
                   {overview && overview.length > 0 && overview[0] !== "" && (
@@ -217,11 +217,9 @@ export default function EventsClientPage({ events = [], pageData }: { events: an
 
                 </div>
 
-                {/* Right Column: Sidebar */}
-                <div className="space-y-8">
-                  
-                  {/* Organizers */}
-                  {organizers && organizers.length > 0 && organizers[0].name !== "" && (
+                {/* Right Column: Organizers Sidebar (when present) */}
+                {organizers && organizers.length > 0 && organizers[0].name !== "" && (
+                  <div className="space-y-8">
                     <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
                       <div className="flex items-center gap-4 mb-6">
                         <div className="w-10 h-10 rounded-lg bg-[#e0f2f1] flex items-center justify-center shrink-0">
@@ -238,38 +236,38 @@ export default function EventsClientPage({ events = [], pageData }: { events: an
                         ))}
                       </div>
                     </div>
-                  )}
-
-                  {/* Event Images / Gallery */}
-                  {gallery && gallery.length > 0 && gallery[0] !== "" && (
-                    <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-                      <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-3">
-                        <div className="w-2 h-6 bg-[#005f6b] rounded-full" />
-                        {galleryTitle || "Event Gallery"}
-                      </h3>
-                      <div className="flex flex-col gap-4">
-                        {gallery.map((img: string, idx: number) => (
-                          <div 
-                            key={idx} 
-                            className="relative rounded-xl overflow-hidden group cursor-pointer aspect-video w-full shadow-sm"
-                            onClick={() => {
-                              const images = gallery.map((i: string) => i.startsWith('/') || i.startsWith('http') ? i : `/images/${i}`);
-                              setGalleryState({ images, currentIndex: idx });
-                            }}
-                          >
-                            <img 
-                              src={img.startsWith('/') || img.startsWith('http') ? img : `/images/${img}`} 
-                              alt={`${title} moment ${idx + 1}`}
-                              className="w-full h-full object-cover group-hover:scale-110 transition-all duration-500"
-                            />
-                            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-colors pointer-events-none" />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
+
+              {/* Event Images / Gallery (Full Width Grid) */}
+              {gallery && gallery.length > 0 && gallery[0] !== "" && (
+                <div className="mt-10 bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+                  <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-3">
+                    <div className="w-2 h-6 bg-[#005f6b] rounded-full" />
+                    {galleryTitle || "Event Gallery"}
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {gallery.map((img: string, idx: number) => (
+                      <div 
+                        key={idx} 
+                        className="relative rounded-xl overflow-hidden group cursor-pointer aspect-video w-full shadow-sm bg-slate-100"
+                        onClick={() => {
+                          const images = gallery.map((i: string) => i.startsWith('/') || i.startsWith('http') ? i : `/images/${i}`);
+                          setGalleryState({ images, currentIndex: idx });
+                        }}
+                      >
+                        <img 
+                          src={img.startsWith('/') || img.startsWith('http') ? img : `/images/${img}`} 
+                          alt={`${title} moment ${idx + 1}`}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                        />
+                        <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors pointer-events-none" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* 3. Agenda / Speakers Table (Full Width) */}
               {agenda && agenda.length > 0 && agenda[0].topic !== "" && (

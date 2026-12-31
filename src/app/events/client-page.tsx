@@ -155,11 +155,21 @@ export default function EventsListClientPage({ events = [], pageData }: { events
                   const eventDate = parseEventDate(event.date);
                   const formattedDate = isNaN(eventDate.getTime()) ? event.date : eventDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
               
+              const thumb = event.featuredImage || (Array.isArray(event.gallery) && event.gallery[0]) || "";
               return (
                 <div key={idx} className="bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200 hover:border-slate-300 overflow-hidden transition-all duration-300 group transform hover:-translate-y-1 relative">
                   <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#d9232d] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="p-6 sm:p-8 flex flex-col md:flex-row gap-6">
-                    <div className="flex-1 space-y-5">
+                    {thumb && (
+                      <Link href={`/eventsdetails/` + eSlug} className="w-full md:w-52 h-44 rounded-xl overflow-hidden shrink-0 bg-slate-100 border border-slate-200 block">
+                        <img
+                          src={thumb.startsWith('/') || thumb.startsWith('http') ? thumb : `/images/${thumb}`}
+                          alt={event.title || "Event thumbnail"}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </Link>
+                    )}
+                    <div className="flex-1 min-w-0 space-y-5">
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
                         <Link href={`/eventsdetails/` + eSlug}>
                           <h2 className="text-2xl font-extrabold text-[#002b5c] group-hover:text-[#d9232d] transition-colors line-clamp-2">{event.title}</h2>

@@ -245,12 +245,12 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
             <div className="mt-auto flex flex-col gap-5">
               {/* Timings Table */}
               {isLoadingTimings ? (
-                <div className="w-full sm:w-fit sm:min-w-[500px] max-w-full p-6 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 font-medium text-sm flex flex-col items-center justify-center gap-3">
+                <div className="w-full max-w-full p-6 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 font-medium text-sm flex flex-col items-center justify-center gap-3">
                   <div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
                   Loading OPD Schedule...
                 </div>
               ) : dynamicTimings.length > 0 ? (
-                <div className="w-full sm:w-fit sm:min-w-[500px] max-w-full">
+                <div className="w-full max-w-full">
                   <div className="flex items-center gap-2 mb-2.5">
                     <Calendar className="w-4 h-4 text-[#007a87]" />
                     <span className="text-xs font-black text-[#002b5c] uppercase tracking-widest">OPD Timings</span>
@@ -281,12 +281,12 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                             return group.slots.map((slot: any, sIdx: number) => (
                               <tr key={`${gIdx}-${sIdx}`} className="hover:bg-teal-50/30 transition-colors even:bg-slate-50/50">
                                 {sIdx === 0 && (
-                                  <td rowSpan={group.slots.length} className="py-3 px-3 sm:py-4 sm:px-5 font-bold text-slate-700 uppercase tracking-wide whitespace-nowrap sm:whitespace-normal leading-snug align-middle border-r border-slate-100/50 bg-white">
+                                  <td rowSpan={group.slots.length} className="py-3 px-3 sm:py-4 sm:px-4 font-bold text-slate-700 uppercase tracking-wide whitespace-normal leading-snug align-middle border-r border-slate-100/50 bg-white">
                                     {group.branch}
                                   </td>
                                 )}
-                                <td className={`py-3 px-3 sm:py-4 sm:px-4 font-medium text-slate-600 text-center whitespace-nowrap ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.day}</td>
-                                <td className={`py-3 px-4 sm:py-4 sm:px-6 text-slate-600 font-medium whitespace-nowrap text-center leading-snug ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.time}</td>
+                                <td className={`py-3 px-3 sm:py-4 sm:px-4 font-medium text-slate-600 text-center whitespace-normal ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.day}</td>
+                                <td className={`py-3 px-3 sm:py-4 sm:px-4 text-slate-600 font-medium whitespace-normal text-center leading-snug ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.time}</td>
                                 {sIdx === 0 && (
                                   <td rowSpan={group.slots.length} className="py-3 px-3 sm:py-4 sm:px-5 text-center align-middle border-l border-slate-100/50 bg-white whitespace-nowrap">
                                     {group.isApp === 'Y' && (
@@ -332,7 +332,7 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                   )}
                 </div>
               ) : doctor.timings && doctor.timings.length > 0 ? (
-                <div className="w-full sm:w-fit sm:min-w-[480px] max-w-full">
+                <div className="w-full max-w-full">
                   <div className="flex items-center gap-2 mb-2.5">
                     <Calendar className="w-4 h-4 text-[#007a87]" />
                     <span className="text-xs font-black text-[#002b5c] uppercase tracking-widest">OPD Timings</span>
@@ -362,12 +362,12 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                             return group.slots.map((slot: any, sIdx: number) => (
                               <tr key={`${gIdx}-${sIdx}`} className="hover:bg-teal-50/30 transition-colors even:bg-slate-50/50">
                                 {sIdx === 0 && (
-                                  <td rowSpan={group.slots.length} className="py-3 px-3 sm:py-4 sm:px-5 font-bold text-slate-700 uppercase tracking-wide whitespace-nowrap sm:whitespace-normal leading-snug align-middle border-r border-slate-100/50 bg-white">
+                                  <td rowSpan={group.slots.length} className="py-3 px-3 sm:py-4 sm:px-4 font-bold text-slate-700 uppercase tracking-wide whitespace-normal leading-snug align-middle border-r border-slate-100/50 bg-white">
                                     {group.branch}
                                   </td>
                                 )}
-                                <td className={`py-3 px-3 sm:py-4 sm:px-4 font-medium text-slate-600 text-center whitespace-nowrap ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.day}</td>
-                                <td className={`py-3 px-4 sm:py-4 sm:px-6 text-slate-600 font-medium whitespace-nowrap text-center leading-snug ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.time}</td>
+                                <td className={`py-3 px-3 sm:py-4 sm:px-4 font-medium text-slate-600 text-center whitespace-normal ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.day}</td>
+                                <td className={`py-3 px-3 sm:py-4 sm:px-4 text-slate-600 font-medium whitespace-normal text-center leading-snug ${sIdx !== 0 ? 'border-t border-slate-100/50' : ''}`}>{slot.time}</td>
                               </tr>
                             ));
                           });
@@ -401,7 +401,7 @@ export default function DoctorProfileClient({ initialDoctor }: { initialDoctor: 
                   )}
                 </div>
               ) : (
-                <div className="w-full sm:w-fit sm:min-w-[480px] max-w-full p-4 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 font-medium text-sm flex flex-col items-center justify-center gap-2">
+                <div className="w-full max-w-full p-4 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-slate-500 font-medium text-sm flex flex-col items-center justify-center gap-2">
                   <Calendar className="w-5 h-5 text-slate-400" />
                   No OPD schedule available
                 </div>
